@@ -12,6 +12,8 @@ import authConfig from './auth.config'
 // user id, the token subject (see modules/auth/helpers.ts).
 export const authComponent = createClient<DataModel>(components.betterAuth)
 
+const SESSION_SECONDS = 30 * 24 * 60 * 60
+
 // Extra origins allowed to call auth, comma separated: a second local dev
 // port, or a preview URL. Unset in production, where SITE_URL is the only one.
 const trustedOrigins = () =>
@@ -27,6 +29,13 @@ export const createAuth = (ctx: GenericCtx<DataModel>) =>
     secret: process.env.BETTER_AUTH_SECRET,
     trustedOrigins: trustedOrigins(),
     database: authComponent.adapter(ctx),
+    // A session lasts 30 days from the last visit: any request a day or more
+    // after its last renewal moves it (and the cookie) 30 days on. Renewal
+    // reaches the browser only if the new cookie does (see getToken in
+    // src/modules/auth/server.ts).
+    session: {
+      expiresIn: SESSION_SECONDS,
+    },
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: false,
