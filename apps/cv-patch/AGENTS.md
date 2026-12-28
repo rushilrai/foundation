@@ -76,16 +76,16 @@ import { getById } from './helpers'
 
 ### Naming Conventions
 
-| Type             | Convention                  | Example                              |
-| ---------------- | --------------------------- | ------------------------------------ |
-| Components       | PascalCase                  | `ResumeCard.tsx`, `PatchPreview.tsx` |
-| Hooks            | camelCase with `use` prefix | `useAuth()`                          |
-| Functions        | camelCase                   | `getById()`, `handleSubmit()`        |
-| Constants        | UPPER_SNAKE_CASE            | `CONVEX_URL`                         |
-| Types/Interfaces | PascalCase                  | `ResumeCardProps`, `Doc<'resumes'>`  |
-| Files            | camelCase/PascalCase        | `resumeSchema.ts`, `ResumeCard.tsx`  |
-| Convex queries   | camelCase                   | `list`, `get`, `create`              |
-| Convex mutations | camelCase                   | `create`, `update`, `remove`         |
+| Type             | Convention                  | Example                             |
+| ---------------- | --------------------------- | ----------------------------------- |
+| Components       | PascalCase                  | `ResumeCard.tsx`, `PdfRenderer.tsx` |
+| Hooks            | camelCase with `use` prefix | `useAuth()`                         |
+| Functions        | camelCase                   | `getById()`, `handleSubmit()`       |
+| Constants        | UPPER_SNAKE_CASE            | `CONVEX_URL`                        |
+| Types/Interfaces | PascalCase                  | `ResumeCardProps`, `Doc<'resumes'>` |
+| Files            | camelCase/PascalCase        | `resumeSchema.ts`, `ResumeCard.tsx` |
+| Convex queries   | camelCase                   | `list`, `get`, `create`             |
+| Convex mutations | camelCase                   | `create`, `update`, `remove`        |
 
 ### Component Patterns
 

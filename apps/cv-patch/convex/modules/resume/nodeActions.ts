@@ -12,12 +12,7 @@ import {
   type ResumeData,
 } from '../../../shared/resumeSchema'
 import { dropMissingSkillLinks } from '../../../shared/skillLinks'
-import {
-  DEFAULT_REASONING_EFFORT,
-  openai,
-  OpenAIModels,
-  setupOpenAI,
-} from '../../configs/ai'
+import { textModel } from '../../configs/ai'
 import { convertDocxToPdf } from '../common/cloudconvert'
 import { extractPlainText, parseHyperlinkTargets } from './docxText'
 
@@ -25,8 +20,6 @@ export const extractResumeData = internalAction({
   args: { resumeId: v.id('resumes') },
   handler: async (ctx, args): Promise<void> => {
     try {
-      await setupOpenAI()
-
       const resume = await ctx.runQuery(
         internal.modules.resume.queries.getByIdInternal,
         {
@@ -142,16 +135,10 @@ skills: [{ label, value, links: [{ text, url }] }]
 extras: string[]`
 
       const { output } = await generateText({
-        model: openai.responses(OpenAIModels['gpt-5.6-luna']),
+        model: textModel,
         output: Output.object({ schema: ResumeDataSchema }),
         instructions: system,
         prompt,
-        providerOptions: {
-          openai: {
-            reasoningEffort: DEFAULT_REASONING_EFFORT,
-            reasoningSummary: null,
-          },
-        },
       })
 
       if (!output) {
@@ -163,16 +150,10 @@ extras: string[]`
 
       if (issues.length > 0) {
         const { output: retryOutput } = await generateText({
-          model: openai.responses(OpenAIModels['gpt-5.6-luna']),
+          model: textModel,
           output: Output.object({ schema: ResumeDataSchema }),
           instructions: system,
           prompt: `${prompt}\n\nFix these issues:\n${issues.join('\n')}`,
-          providerOptions: {
-            openai: {
-              reasoningEffort: DEFAULT_REASONING_EFFORT,
-              reasoningSummary: null,
-            },
-          },
         })
 
         if (retryOutput) {

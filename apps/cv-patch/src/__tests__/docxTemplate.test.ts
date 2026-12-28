@@ -1,19 +1,17 @@
 import { readFileSync } from 'node:fs'
+import { posix } from 'node:path'
 import { ResumeDataSchema, type ResumeData } from '@shared/resumeSchema'
 import PizZip from 'pizzip'
 import { describe, expect, it } from 'vitest'
 
 import { decodeBase64Template } from '../../convex/assets/resumeTemplateData'
 import {
-  buildContactLine,
   buildContactSegments,
-  linkifyContactLine,
-  linkifyProjectNames,
-  linkifySkillLinks,
   renderResumeTemplate,
   splitCompany,
   withScheme,
 } from '../../convex/modules/patch/docxTemplate'
+import { parseHyperlinkTargets } from '../../convex/modules/resume/docxText'
 
 // Six spaces, matching the original resume's contact line.
 const SEP = '      '
@@ -54,6 +52,11 @@ const readParts = (docx: Uint8Array) => {
   }
 }
 
+const readText = (xml: string) =>
+  [...xml.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)]
+    .map(([, text]) => text)
+    .join('')
+
 // Every hyperlink in the document as { text, target }, in document order.
 const readHyperlinks = (docx: Uint8Array) => {
   const { documentXml, relsXml } = readParts(docx)
@@ -76,6 +79,34 @@ const project = (
   url,
   dates,
   bullets: [`Built ${name}.`],
+})
+
+describe('resume template', () => {
+  it('is encoded from the committed docx and has every part it refers to', () => {
+    const templatePath = new URL(
+      '../../convex/assets/resume-template.docx',
+      import.meta.url,
+    )
+    expect(
+      Buffer.from(decodeBase64Template()).equals(readFileSync(templatePath)),
+    ).toBe(true)
+
+    const { files } = new PizZip(decodeBase64Template())
+    const targets = Object.keys(files)
+      .filter((name) => name.endsWith('.rels'))
+      .flatMap((name) => {
+        // "word/_rels/document.xml.rels" holds targets relative to "word".
+        const folder = posix.dirname(posix.dirname(name))
+        return [...files[name].asText().matchAll(/<Relationship [^>]*>/g)]
+          .filter(([element]) => !element.includes('TargetMode="External"'))
+          .map(([element]) =>
+            posix.join(folder, element.match(/ Target="([^"]+)"/)?.[1] ?? ''),
+          )
+      })
+
+    expect(targets).toContain('word/document.xml')
+    expect(targets.filter((target) => !files[target])).toEqual([])
+  })
 })
 
 describe('buildContactSegments', () => {
@@ -110,8 +141,18 @@ describe('buildContactSegments', () => {
     ])
   })
 
-  it('joins into the plain contact line', () => {
-    expect(buildContactLine(header)).toBe(
+  it('renders into the plain contact line', () => {
+    const { documentXml } = readParts(
+      renderResumeTemplate(decodeBase64Template(), {
+        ...loadSampleWithoutBodyLinks(),
+        header,
+      }),
+    )
+    const contactLine = documentXml
+      .split('</w:p>')
+      .find((paragraph) => paragraph.includes(header.phone))
+
+    expect(readText(contactLine ?? '')).toBe(
       [
         '+1 555 010 1234',
         'jane.doe@example.com',
@@ -174,14 +215,37 @@ describe('renderResumeTemplate', () => {
       header: { ...header, email: '', links: [] },
     })
 
-    expect(readParts(rendered).documentXml).not.toContain('<w:hyperlink')
-    expect(
-      linkifyContactLine(rendered, { ...header, email: '', links: [] }),
-    ).toBe(rendered)
+    const { documentXml, relsXml } = readParts(rendered)
+    expect(documentXml).not.toContain('<w:hyperlink')
+    expect(relsXml).toBe(readParts(decodeBase64Template()).relsXml)
+  })
+
+  it('keeps special characters in link urls', () => {
+    const url = `https://example.com/?a=1&b="2"&c=<3>&d='4'&e=$&`
+    const rendered = renderResumeTemplate(decodeBase64Template(), {
+      ...loadSampleWithoutBodyLinks(),
+      header: { ...header, email: '', links: [{ label: 'Site', url }] },
+    })
+
+    expect([
+      ...parseHyperlinkTargets(readParts(rendered).relsXml).values(),
+    ]).toEqual([url])
+  })
+
+  it('throws when the template does not render every link', () => {
+    const zip = new PizZip(decodeBase64Template())
+    zip.file(
+      'word/document.xml',
+      readParts(decodeBase64Template()).documentXml.replace(' r:id="link"', ''),
+    )
+
+    expect(() =>
+      renderResumeTemplate(zip.generate({ type: 'uint8array' }), loadSample()),
+    ).toThrow('Rendered resume has 2 hyperlinks, expected 5')
   })
 })
 
-describe('linkifyProjectNames', () => {
+describe('project links', () => {
   it('links only projects with a url, keeping the contact links', () => {
     const data: ResumeData = {
       ...loadSample(),
@@ -212,7 +276,7 @@ describe('linkifyProjectNames', () => {
 
     // The wrapped run keeps the template's bold project-name formatting.
     const wrapped = documentXml.match(
-      /<w:hyperlink r:id="rCvProj\d+"[^>]*>([\s\S]*?)<\/w:hyperlink>/,
+      /<w:hyperlink [^>]*>((?:(?!<\/w:hyperlink>)[\s\S])*>Risk Engine<\/w:t>[\s\S]*?)<\/w:hyperlink>/,
     )?.[1]
     expect(wrapped).toContain('<w:b />')
     expect(wrapped).toContain('>Risk Engine</w:t>')
@@ -256,24 +320,31 @@ describe('linkifyProjectNames', () => {
     )
   })
 
-  it('is a no-op when no project has a url', () => {
+  it('adds no link when no project has a url', () => {
     const data: ResumeData = {
       ...loadSample(),
       projects: [project('Unlinked Study', '')],
     }
     const rendered = renderResumeTemplate(decodeBase64Template(), data)
 
-    expect(linkifyProjectNames(rendered, data)).toBe(rendered)
+    expect(readParts(rendered).documentXml).toContain('>Unlinked Study</w:t>')
+    expect(readHyperlinks(rendered).map(({ text }) => text)).toEqual([
+      'jane.doe@example.com',
+      'LinkedIn',
+      'GitHub',
+      'AWS Certified Developer',
+    ])
   })
 
   it('does not nest a hyperlink inside an existing one', () => {
-    const data: ResumeData = {
-      ...loadSample(),
-      projects: [project('Risk Engine', 'https://example.com/risk')],
-    }
-    const once = renderResumeTemplate(decodeBase64Template(), data)
+    const { documentXml } = readParts(
+      renderResumeTemplate(decodeBase64Template(), loadSample()),
+    )
 
-    expect(linkifyProjectNames(once, data)).toBe(once)
+    expect(documentXml).toContain('<w:hyperlink ')
+    expect(documentXml).not.toMatch(
+      /<w:hyperlink (?:(?!<\/w:hyperlink>)[\s\S])*<w:hyperlink /,
+    )
   })
 })
 
@@ -425,7 +496,7 @@ const skillLine = (
   links: ResumeData['skills'][number]['links'] = [],
 ): ResumeData['skills'][number] => ({ label, value, links })
 
-describe('linkifySkillLinks', () => {
+describe('skill links', () => {
   it('renders one paragraph per skill line with a bold label run', () => {
     const data: ResumeData = {
       ...loadSampleWithoutBodyLinks(),
@@ -504,7 +575,7 @@ describe('linkifySkillLinks', () => {
       { text: 'AWS Certified Developer', target: certUrl },
     ])
     expect(new Set(links.map(({ id }) => id)).size).toBe(links.length)
-    expect(relsXml.match(/Id="rCvSkill\d+"/g)).toHaveLength(1)
+    expect(relsXml.match(/TargetMode="External"/g)).toHaveLength(links.length)
 
     const [technical, certifications] = readSkillParagraphs(documentXml)
     expect(technical.xml).not.toContain('<w:hyperlink')
@@ -514,7 +585,7 @@ describe('linkifySkillLinks', () => {
     expect(certifications.xml.match(/<w:hyperlink /g)).toHaveLength(1)
     // Split runs keep the value run's regular-weight formatting.
     expect(certifications.xml).toMatch(
-      /<w:hyperlink r:id="rCvSkill\d+" w:history="1"><w:r><w:rPr>(?:(?!<w:b \/>)[\s\S])*?<\/w:rPr><w:t xml:space="preserve">AWS Certified Developer<\/w:t><\/w:r><\/w:hyperlink><w:r><w:rPr>[\s\S]*?<\/w:rPr><w:t xml:space="preserve"> \(Associate\), Scrum Master \(In progress\)<\/w:t><\/w:r>/,
+      /<w:hyperlink r:id="[^"]+" w:history="1"><w:r><w:rPr>(?:(?!<w:b \/>)[\s\S])*?<\/w:rPr><w:t xml:space="preserve">AWS Certified Developer<\/w:t><\/w:r><\/w:hyperlink><w:r><w:rPr>[\s\S]*?<\/w:rPr><w:t xml:space="preserve"> \(Associate\), Scrum Master \(In progress\)<\/w:t><\/w:r>/,
     )
     // The bullet and the extras line with the same text stay plain.
     expect(documentXml).toContain('>Earned AWS Certified Developer</w:t>')
@@ -573,11 +644,31 @@ describe('linkifySkillLinks', () => {
     expect(linked.text).toBe('Certifications: CFA Level I')
   })
 
-  it('is a no-op when no skill line has links', () => {
-    const data = loadSampleWithoutBodyLinks()
-    const rendered = renderResumeTemplate(decodeBase64Template(), data)
+  it('keeps the link when the value has a line break', () => {
+    const rendered = renderResumeTemplate(decodeBase64Template(), {
+      ...loadSampleWithoutBodyLinks(),
+      header: { ...header, email: '', links: [] },
+      skills: [
+        skillLine('Certifications', 'Scrum Master,\nCFA Level I\n', [
+          { text: 'CFA Level I', url: 'https://example.com/cfa' },
+        ]),
+      ],
+    })
 
-    expect(linkifySkillLinks(rendered, data.skills)).toBe(rendered)
+    expect(
+      readHyperlinks(rendered).map(({ text, target }) => ({ text, target })),
+    ).toEqual([{ text: 'CFA Level I', target: 'https://example.com/cfa' }])
+  })
+
+  it('adds no link when no skill line has links', () => {
+    const data = loadSampleWithoutBodyLinks()
+    const { documentXml } = readParts(
+      renderResumeTemplate(decodeBase64Template(), data),
+    )
+
+    for (const { xml } of readSkillParagraphs(documentXml)) {
+      expect(xml).not.toContain('<w:hyperlink')
+    }
   })
 })
 

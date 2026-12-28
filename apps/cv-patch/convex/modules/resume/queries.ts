@@ -31,14 +31,23 @@ export const get = query({
   handler: async (
     ctx,
     args,
-  ): Promise<{ resume: Doc<'resumes'> } | { error: string }> => {
+  ): Promise<
+    | { resume: Doc<'resumes'>; docxUrl: string | null; pdfUrl: string | null }
+    | { error: string }
+  > => {
     const result = await getByIdWithAuth(ctx, args.resumeId)
 
     if ('error' in result) {
       return result
     }
 
-    return { resume: result.resume }
+    const { resume } = result
+
+    return {
+      resume,
+      docxUrl: await ctx.storage.getUrl(resume.fileId),
+      pdfUrl: resume.pdfFileId && (await ctx.storage.getUrl(resume.pdfFileId)),
+    }
   },
 })
 

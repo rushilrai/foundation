@@ -8,12 +8,7 @@ import { internal } from '../../_generated/api'
 import { internalAction } from '../../_generated/server'
 import { ResumeDataSchema } from '../../../shared/resumeSchema'
 import { decodeBase64Template } from '../../assets/resumeTemplateData'
-import {
-  DEFAULT_REASONING_EFFORT,
-  openai,
-  OpenAIModels,
-  setupOpenAI,
-} from '../../configs/ai'
+import { textModel } from '../../configs/ai'
 import { convertDocxToPdf } from '../common/cloudconvert'
 import { renderResumeTemplate } from './docxTemplate'
 import {
@@ -41,8 +36,6 @@ export const generatePatch = internalAction({
     console.log('[generatePatch] Starting', { patchId: args.patchId })
 
     try {
-      await setupOpenAI()
-
       const patch = await ctx.runQuery(
         internal.modules.patch.queries.getByIdInternal,
         {
@@ -155,16 +148,10 @@ Return JSON with:
 - changes: short bullet list of what you changed and why`
 
       const { output } = await generateText({
-        model: openai.responses(OpenAIModels['gpt-5.6-luna']),
+        model: textModel,
         output: Output.object({ schema: patchOutputSchema }),
         instructions: system,
         prompt,
-        providerOptions: {
-          openai: {
-            reasoningEffort: DEFAULT_REASONING_EFFORT,
-            reasoningSummary: null,
-          },
-        },
       })
 
       let data = output.data
@@ -193,16 +180,10 @@ The following validation issues were found in your previous output. Fix ONLY the
 ${validationIssues.join('\n')}`
 
         const { output: retryOutput } = await generateText({
-          model: openai.responses(OpenAIModels['gpt-5.6-luna']),
+          model: textModel,
           output: Output.object({ schema: patchOutputSchema }),
           instructions: system,
           prompt: retryPrompt,
-          providerOptions: {
-            openai: {
-              reasoningEffort: DEFAULT_REASONING_EFFORT,
-              reasoningSummary: null,
-            },
-          },
         })
 
         data = retryOutput.data

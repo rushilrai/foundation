@@ -68,14 +68,24 @@ export const get = query({
   handler: async (
     ctx,
     args,
-  ): Promise<{ patch: Doc<'patches'> } | { error: string }> => {
+  ): Promise<
+    | { patch: Doc<'patches'>; docxUrl: string | null; pdfUrl: string | null }
+    | { error: string }
+  > => {
     const result = await getByIdWithAuth(ctx, args.patchId)
 
     if ('error' in result) {
       return result
     }
 
-    return { patch: result.patch }
+    const { patch } = result
+
+    return {
+      patch,
+      docxUrl:
+        patch.patchedFileId && (await ctx.storage.getUrl(patch.patchedFileId)),
+      pdfUrl: patch.pdfFileId && (await ctx.storage.getUrl(patch.pdfFileId)),
+    }
   },
 })
 

@@ -1,15 +1,8 @@
-import { useState } from 'react'
-
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
-import { getErrorMessage } from '@/modules/common/errorMessages'
-import { PatchPreview } from '@/modules/patch/components/PatchPreview'
-import {
-  useGeneratePatchDownloadUrl,
-  useGeneratePatchPdfDownloadUrl,
-} from '@/modules/patch/mutations'
+import { DownloadButton } from '@/modules/common/components/DownloadButton'
+import { PdfRenderer } from '@/modules/common/components/PdfRenderer'
 import { usePatch } from '@/modules/patch/queries'
 import type { PatchId } from '@/modules/patch/schema'
 import { DashboardHeader } from '@/screens/dashboard/components/dashboard-header'
@@ -23,26 +16,6 @@ const statusVariantMap = {
 
 export function PatchDetailScreen({ patchId }: { patchId: string }) {
   const patchResult = usePatch(patchId as PatchId)
-
-  const generateDownloadUrl = useGeneratePatchDownloadUrl()
-  const generatePdfDownloadUrl = useGeneratePatchPdfDownloadUrl()
-  const [downloadError, setDownloadError] = useState<string | null>(null)
-
-  const download = async (generate: typeof generateDownloadUrl) => {
-    setDownloadError(null)
-    try {
-      const result = await generate({ patchId: patchId as PatchId })
-      if ('error' in result) {
-        console.error('Failed to get patch download URL', result.error)
-        setDownloadError(getErrorMessage(result.error, 'Download failed.'))
-        return
-      }
-      window.open(result.downloadUrl, '_blank')
-    } catch (error) {
-      console.error('Failed to get patch download URL', error)
-      setDownloadError('Download failed.')
-    }
-  }
 
   if (patchResult === undefined) {
     return (
@@ -80,45 +53,33 @@ export function PatchDetailScreen({ patchId }: { patchId: string }) {
     )
   }
 
-  const { patch } = patchResult
+  const { patch, docxUrl, pdfUrl } = patchResult
 
   return (
     <>
       <DashboardHeader title={patch.title}>
-        <div className="flex items-center gap-2">
-          <Badge
-            variant={
-              statusVariantMap[patch.status as keyof typeof statusVariantMap] ??
-              'secondary'
-            }
-          >
-            {patch.status}
-          </Badge>
+        <Badge
+          variant={
+            statusVariantMap[patch.status as keyof typeof statusVariantMap] ??
+            'secondary'
+          }
+        >
+          {patch.status}
+        </Badge>
 
-          {downloadError && (
-            <p role="alert" className="text-sm text-destructive">
-              {downloadError}
-            </p>
-          )}
+        <DownloadButton
+          variant="outline"
+          url={patch.status === 'ready' ? docxUrl : null}
+        >
+          Download DOCX
+        </DownloadButton>
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => download(generateDownloadUrl)}
-            disabled={patch.status !== 'ready' || !patch.patchedFileId}
-          >
-            Download DOCX
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => download(generatePdfDownloadUrl)}
-            disabled={patch.status !== 'ready' || !patch.pdfFileId}
-          >
-            Download PDF
-          </Button>
-        </div>
+        <DownloadButton
+          variant="outline"
+          url={patch.status === 'ready' ? pdfUrl : null}
+        >
+          Download PDF
+        </DownloadButton>
       </DashboardHeader>
 
       <div className="flex min-h-0 flex-1 flex-row">
@@ -189,7 +150,11 @@ export function PatchDetailScreen({ patchId }: { patchId: string }) {
                 </p>
               </div>
             ) : (
-              <PatchPreview patchId={patch._id} pdfReady={!!patch.pdfFileId} />
+              <PdfRenderer
+                pdfUrl={pdfUrl}
+                pdfReady={!!patch.pdfFileId}
+                errorMessage="Document not ready yet..."
+              />
             )}
           </div>
         </div>

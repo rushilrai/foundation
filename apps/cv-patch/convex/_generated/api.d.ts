@@ -14,7 +14,6 @@ import type * as configs_rateLimiter from "../configs/rateLimiter.js";
 import type * as http from "../http.js";
 import type * as modules_common_cloudconvert from "../modules/common/cloudconvert.js";
 import type * as modules_common_resumeData from "../modules/common/resumeData.js";
-import type * as modules_patch_actions from "../modules/patch/actions.js";
 import type * as modules_patch_docxTemplate from "../modules/patch/docxTemplate.js";
 import type * as modules_patch_helpers from "../modules/patch/helpers.js";
 import type * as modules_patch_mutations from "../modules/patch/mutations.js";
@@ -46,7 +45,6 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   "modules/common/cloudconvert": typeof modules_common_cloudconvert;
   "modules/common/resumeData": typeof modules_common_resumeData;
-  "modules/patch/actions": typeof modules_patch_actions;
   "modules/patch/docxTemplate": typeof modules_patch_docxTemplate;
   "modules/patch/helpers": typeof modules_patch_helpers;
   "modules/patch/mutations": typeof modules_patch_mutations;
