@@ -23,7 +23,6 @@
     "node": ">=24.0.0"
   },
   "trustedDependencies": [
-    "@clerk/shared",
     "@tailwindcss/oxide",
     "esbuild",
     "msw",

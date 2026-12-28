@@ -9,9 +9,9 @@
  */
 
 import type * as assets_resumeTemplateData from "../assets/resumeTemplateData.js";
+import type * as auth from "../auth.js";
 import type * as configs_ai from "../configs/ai.js";
 import type * as configs_rateLimiter from "../configs/rateLimiter.js";
-import type * as http from "../http.js";
 import type * as modules_common_cloudconvert from "../modules/common/cloudconvert.js";
 import type * as modules_common_resumeData from "../modules/common/resumeData.js";
 import type * as modules_patch_docxTemplate from "../modules/patch/docxTemplate.js";
@@ -20,17 +20,13 @@ import type * as modules_patch_mutations from "../modules/patch/mutations.js";
 import type * as modules_patch_nodeActions from "../modules/patch/nodeActions.js";
 import type * as modules_patch_queries from "../modules/patch/queries.js";
 import type * as modules_patch_validation from "../modules/patch/validation.js";
-import type * as modules_resume_actions from "../modules/resume/actions.js";
 import type * as modules_resume_docxText from "../modules/resume/docxText.js";
 import type * as modules_resume_helpers from "../modules/resume/helpers.js";
 import type * as modules_resume_mutations from "../modules/resume/mutations.js";
 import type * as modules_resume_nodeActions from "../modules/resume/nodeActions.js";
 import type * as modules_resume_queries from "../modules/resume/queries.js";
-import type * as modules_user_helpers from "../modules/user/helpers.js";
-import type * as modules_user_http from "../modules/user/http.js";
 import type * as modules_user_mutations from "../modules/user/mutations.js";
 import type * as modules_user_queries from "../modules/user/queries.js";
-import type * as modules_user_utils from "../modules/user/utils.js";
 
 import type {
   ApiFromModules,
@@ -40,9 +36,9 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   "assets/resumeTemplateData": typeof assets_resumeTemplateData;
+  auth: typeof auth;
   "configs/ai": typeof configs_ai;
   "configs/rateLimiter": typeof configs_rateLimiter;
-  http: typeof http;
   "modules/common/cloudconvert": typeof modules_common_cloudconvert;
   "modules/common/resumeData": typeof modules_common_resumeData;
   "modules/patch/docxTemplate": typeof modules_patch_docxTemplate;
@@ -51,17 +47,13 @@ declare const fullApi: ApiFromModules<{
   "modules/patch/nodeActions": typeof modules_patch_nodeActions;
   "modules/patch/queries": typeof modules_patch_queries;
   "modules/patch/validation": typeof modules_patch_validation;
-  "modules/resume/actions": typeof modules_resume_actions;
   "modules/resume/docxText": typeof modules_resume_docxText;
   "modules/resume/helpers": typeof modules_resume_helpers;
   "modules/resume/mutations": typeof modules_resume_mutations;
   "modules/resume/nodeActions": typeof modules_resume_nodeActions;
   "modules/resume/queries": typeof modules_resume_queries;
-  "modules/user/helpers": typeof modules_user_helpers;
-  "modules/user/http": typeof modules_user_http;
   "modules/user/mutations": typeof modules_user_mutations;
   "modules/user/queries": typeof modules_user_queries;
-  "modules/user/utils": typeof modules_user_utils;
 }>;
 
 /**
@@ -91,5 +83,9 @@ export declare const internal: FilterApi<
 >;
 
 export declare const components: {
+  auth: import("@convex-dev/auth/_generated/component.js").ComponentApi<"auth">;
+  authEmail: import("@convex-dev/auth/components/email/_generated/component.js").ComponentApi<"authEmail">;
+  authPassword: import("@convex-dev/auth/components/password/_generated/component.js").ComponentApi<"authPassword">;
   rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
+  resend: import("@convex-dev/resend/_generated/component.js").ComponentApi<"resend">;
 };

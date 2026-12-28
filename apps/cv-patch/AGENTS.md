@@ -4,7 +4,7 @@ Agentic coding guidelines for the CV Patch application.
 
 ## Project Overview
 
-CV Patch is a TanStack Start/React application for managing and patching resumes. It uses Convex as the backend, Clerk for authentication, and Tailwind CSS for styling.
+CV Patch is a TanStack Start/React application for managing and patching resumes. It uses Convex as the backend, Convex Auth (email and password) for authentication, and Tailwind CSS for styling.
 
 ## Build/Lint/Test Commands
 
@@ -124,8 +124,8 @@ export const list = query({
   handler: async (
     ctx,
   ): Promise<{ resumes: Array<Doc<'resumes'>> } | { error: string }> => {
-    const identity = await ctx.auth.getUserIdentity()
-    if (!identity) {
+    const userId = await getAuthUserId(ctx)
+    if (!userId) {
       return { error: 'UNAUTHORIZED' }
     }
     // ...
@@ -164,7 +164,7 @@ convex/
     resume/       # Convex functions grouped by domain
       queries.ts
       mutations.ts
-      actions.ts
+      nodeActions.ts
       helpers.ts
 shared/           # Shared schemas/types
 ```
@@ -180,6 +180,7 @@ shared/           # Shared schemas/types
 
 - Frontend: `VITE_*` prefixed variables only
 - Required: `VITE_CONVEX_URL`
+- Convex (set with `npx convex env set`): `RESEND_API_KEY`, `SENDER_EMAIL`, `SENDER_NAME` and `SITE_URL` are declared in `convex/convex.config.ts`, and a deploy fails without them
 
 ### Pre-commit Checklist
 
@@ -191,7 +192,7 @@ shared/           # Shared schemas/types
 
 - **Framework**: TanStack Start + React 19 + Vite
 - **Backend**: Convex
-- **Auth**: Clerk
+- **Auth**: Convex Auth v2 (`convex/auth.ts`), emails through Resend
 - **Styling**: Tailwind CSS v4 + shadcn/ui (base-nova style)
 - **Forms**: TanStack Form with Zod adapter
 - **Testing**: Vitest + React Testing Library

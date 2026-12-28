@@ -5,7 +5,6 @@ import { MAX_HEADER_LINKS } from '@shared/resumeSchema'
 const ERROR_MESSAGES: Record<string, string> = {
   UNAUTHORIZED: 'You are signed out. Sign in again and retry.',
   FORBIDDEN: 'You do not have access to this resume.',
-  USER_NOT_FOUND: 'Your account is still being set up. Try again shortly.',
   RESUME_NOT_FOUND: 'This resume no longer exists.',
   PATCH_NOT_FOUND: 'This variant no longer exists.',
   RESUME_NOT_READY: 'The resume is still being processed. Try again shortly.',

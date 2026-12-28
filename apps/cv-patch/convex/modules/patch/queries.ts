@@ -1,9 +1,9 @@
+import { getAuthUserId } from '@convex-dev/auth/server'
 import { v } from 'convex/values'
 
 import type { Doc } from '../../_generated/dataModel'
 import { internalQuery, query } from '../../_generated/server'
-import { getById as getResumeById } from '../resume/helpers'
-import { getByExternalId } from '../user/helpers'
+import { getByIdWithAuth as getResumeByIdWithAuth } from '../resume/helpers'
 import {
   getById,
   getByIdWithAuth,
@@ -17,23 +17,10 @@ export const listForResume = query({
     ctx,
     args,
   ): Promise<{ patches: Array<Doc<'patches'>> } | { error: string }> => {
-    const identity = await ctx.auth.getUserIdentity()
-    if (!identity) {
-      return { error: 'UNAUTHORIZED' }
-    }
+    const result = await getResumeByIdWithAuth(ctx, args.resumeId)
 
-    const user = await getByExternalId(ctx, identity.subject)
-    if (!user) {
-      return { error: 'USER_NOT_FOUND' }
-    }
-
-    // Verify resume belongs to user
-    const resume = await getResumeById(ctx, args.resumeId)
-    if (!resume) {
-      return { error: 'RESUME_NOT_FOUND' }
-    }
-    if (resume.userId !== user._id) {
-      return { error: 'FORBIDDEN' }
+    if ('error' in result) {
+      return result
     }
 
     const patches = await getPatchesForResume(ctx, args.resumeId)
@@ -47,17 +34,12 @@ export const list = query({
   handler: async (
     ctx,
   ): Promise<{ patches: Array<Doc<'patches'>> } | { error: string }> => {
-    const identity = await ctx.auth.getUserIdentity()
-    if (!identity) {
+    const userId = await getAuthUserId(ctx)
+    if (!userId) {
       return { error: 'UNAUTHORIZED' }
     }
 
-    const user = await getByExternalId(ctx, identity.subject)
-    if (!user) {
-      return { error: 'USER_NOT_FOUND' }
-    }
-
-    const patches = await getUserPatches(ctx, user._id)
+    const patches = await getUserPatches(ctx, userId)
 
     return { patches }
   },

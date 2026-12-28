@@ -5,8 +5,7 @@ import type { Id } from '../../_generated/dataModel'
 import { internalMutation, mutation } from '../../_generated/server'
 import { rateLimiter } from '../../configs/rateLimiter'
 import { nullableResumeDataValidator } from '../common/resumeData'
-import { getById as getResumeById } from '../resume/helpers'
-import { getByExternalId } from '../user/helpers'
+import { getByIdWithAuth as getResumeByIdWithAuth } from '../resume/helpers'
 import { getByIdWithAuth } from './helpers'
 
 export const create = mutation({
@@ -21,31 +20,20 @@ export const create = mutation({
     ctx,
     args,
   ): Promise<{ patchId: Id<'patches'> } | { error: string }> => {
-    const identity = await ctx.auth.getUserIdentity()
-    if (!identity) {
-      return { error: 'UNAUTHORIZED' }
+    const result = await getResumeByIdWithAuth(ctx, args.resumeId)
+
+    if ('error' in result) {
+      return result
     }
 
-    const user = await getByExternalId(ctx, identity.subject)
-    if (!user) {
-      return { error: 'USER_NOT_FOUND' }
-    }
-
-    const resume = await getResumeById(ctx, args.resumeId)
-    if (!resume) {
-      return { error: 'RESUME_NOT_FOUND' }
-    }
-
-    if (resume.userId !== user._id) {
-      return { error: 'FORBIDDEN' }
-    }
+    const { resume } = result
 
     if (resume.status !== 'ready') {
       return { error: 'RESUME_NOT_READY' }
     }
 
     const { ok } = await rateLimiter.limit(ctx, 'createPatch', {
-      key: user._id,
+      key: resume.userId,
     })
     if (!ok) {
       return { error: 'RATE_LIMITED' }
@@ -54,7 +42,7 @@ export const create = mutation({
     try {
       const patchId = await ctx.db.insert('patches', {
         resumeId: args.resumeId,
-        userId: user._id,
+        userId: resume.userId,
         title: args.title,
         jobDescription: args.jobDescription,
         companyName: args.companyName,

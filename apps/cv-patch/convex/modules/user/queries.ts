@@ -1,21 +1,23 @@
-import type { Doc } from '../../_generated/dataModel'
+import { getAuthUserId } from '@convex-dev/auth/server'
+
+import { components } from '../../_generated/api'
 import { query } from '../../_generated/server'
-import { getByExternalId } from './helpers'
 
 export const currentUser = query({
   args: {},
-  handler: async (ctx): Promise<{ user: Doc<'users'> } | { error: string }> => {
-    const identity = await ctx.auth.getUserIdentity()
-    if (!identity) return { error: 'UNAUTHORIZED' }
-
-    const user = await getByExternalId(ctx, identity.subject)
-
-    if (!user) {
-      return {
-        error: 'USER_NOT_FOUND',
-      }
+  handler: async (
+    ctx,
+  ): Promise<{ email: string | null } | { error: string }> => {
+    const userId = await getAuthUserId(ctx)
+    if (!userId) {
+      return { error: 'UNAUTHORIZED' }
     }
 
-    return { user }
+    const email = await ctx.runQuery(
+      components.authEmail.verifiedEmails.getPrimaryEmail,
+      { userId },
+    )
+
+    return { email }
   },
 })

@@ -1,11 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { authGuard } from '@/modules/auth/server'
 import { DashboardScreen } from '@/screens/dashboard'
 
 export const Route = createFileRoute('/dashboard')({
-  beforeLoad: async () => {
-    return await authGuard()
-  },
+  // The session lives in the browser, so the server cannot render this.
+  ssr: false,
   component: DashboardScreen,
 })

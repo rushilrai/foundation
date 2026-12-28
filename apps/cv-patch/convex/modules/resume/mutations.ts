@@ -1,3 +1,4 @@
+import { getAuthUserId } from '@convex-dev/auth/server'
 import { v } from 'convex/values'
 
 import { internal } from '../../_generated/api'
@@ -9,8 +10,25 @@ import {
   nullableResumeDataValidator,
   resumeDataValidator,
 } from '../common/resumeData'
-import { getByExternalId } from '../user/helpers'
 import { getByIdWithAuth } from './helpers'
+
+export const generateUploadUrl = mutation({
+  args: {},
+  handler: async (ctx): Promise<{ uploadUrl: string } | { error: string }> => {
+    const userId = await getAuthUserId(ctx)
+    if (!userId) {
+      return { error: 'UNAUTHORIZED' }
+    }
+
+    try {
+      const uploadUrl = await ctx.storage.generateUploadUrl()
+      return { uploadUrl }
+    } catch (error) {
+      console.error('Error generating upload URL', error)
+      return { error: 'UPLOAD_URL_GENERATION_FAILED' }
+    }
+  },
+})
 
 export const create = mutation({
   args: {
@@ -23,14 +41,9 @@ export const create = mutation({
     ctx,
     args,
   ): Promise<{ resumeId: Id<'resumes'> } | { error: string }> => {
-    const identity = await ctx.auth.getUserIdentity()
-    if (!identity) {
+    const userId = await getAuthUserId(ctx)
+    if (!userId) {
       return { error: 'UNAUTHORIZED' }
-    }
-
-    const user = await getByExternalId(ctx, identity.subject)
-    if (!user) {
-      return { error: 'USER_NOT_FOUND' }
     }
 
     if (!isDocxFileName(args.fileName)) {
@@ -40,7 +53,7 @@ export const create = mutation({
 
     try {
       const resumeId = await ctx.db.insert('resumes', {
-        userId: user._id,
+        userId,
         title: args.title,
         fileId: args.fileId,
         pdfFileId: null,
