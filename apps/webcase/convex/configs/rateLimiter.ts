@@ -18,7 +18,7 @@ const GLOBAL_ASKS_PER_DAY = 500
 const GLOBAL_PREVIEWS_PER_HOUR = 1000
 
 export const rateLimiter = new RateLimiter(components.rateLimiter, {
-  // Per user (keyed by the Better Auth user id) ------------------------------
+  // Per user (keyed by the user id) ------------------------------------------
 
   // One page fetch and one decision call each. Generous enough to paste a
   // run of links in one sitting.

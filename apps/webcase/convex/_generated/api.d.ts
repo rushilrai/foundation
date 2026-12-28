@@ -11,7 +11,6 @@
 import type * as auth from "../auth.js";
 import type * as configs_ai from "../configs/ai.js";
 import type * as configs_rateLimiter from "../configs/rateLimiter.js";
-import type * as http from "../http.js";
 import type * as lib_metadata_fetch from "../lib/metadata/fetch.js";
 import type * as lib_metadata_parse from "../lib/metadata/parse.js";
 import type * as lib_metadata_read from "../lib/metadata/read.js";
@@ -29,13 +28,13 @@ import type * as lib_metadata_sites_x from "../lib/metadata/sites/x.js";
 import type * as lib_metadata_sites_youtube from "../lib/metadata/sites/youtube.js";
 import type * as lib_metadata_url from "../lib/metadata/url.js";
 import type * as lib_text from "../lib/text.js";
-import type * as modules_auth_helpers from "../modules/auth/helpers.js";
-import type * as modules_auth_queries from "../modules/auth/queries.js";
 import type * as modules_link_ai from "../modules/link/ai.js";
 import type * as modules_link_helpers from "../modules/link/helpers.js";
 import type * as modules_link_mutations from "../modules/link/mutations.js";
 import type * as modules_link_nodeActions from "../modules/link/nodeActions.js";
 import type * as modules_link_queries from "../modules/link/queries.js";
+import type * as modules_user_mutations from "../modules/user/mutations.js";
+import type * as modules_user_queries from "../modules/user/queries.js";
 
 import type {
   ApiFromModules,
@@ -47,7 +46,6 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   "configs/ai": typeof configs_ai;
   "configs/rateLimiter": typeof configs_rateLimiter;
-  http: typeof http;
   "lib/metadata/fetch": typeof lib_metadata_fetch;
   "lib/metadata/parse": typeof lib_metadata_parse;
   "lib/metadata/read": typeof lib_metadata_read;
@@ -65,13 +63,13 @@ declare const fullApi: ApiFromModules<{
   "lib/metadata/sites/youtube": typeof lib_metadata_sites_youtube;
   "lib/metadata/url": typeof lib_metadata_url;
   "lib/text": typeof lib_text;
-  "modules/auth/helpers": typeof modules_auth_helpers;
-  "modules/auth/queries": typeof modules_auth_queries;
   "modules/link/ai": typeof modules_link_ai;
   "modules/link/helpers": typeof modules_link_helpers;
   "modules/link/mutations": typeof modules_link_mutations;
   "modules/link/nodeActions": typeof modules_link_nodeActions;
   "modules/link/queries": typeof modules_link_queries;
+  "modules/user/mutations": typeof modules_user_mutations;
+  "modules/user/queries": typeof modules_user_queries;
 }>;
 
 /**
@@ -101,6 +99,9 @@ export declare const internal: FilterApi<
 >;
 
 export declare const components: {
-  betterAuth: import("@convex-dev/better-auth/_generated/component.js").ComponentApi<"betterAuth">;
+  auth: import("@convex-dev/auth/_generated/component.js").ComponentApi<"auth">;
+  authEmail: import("@convex-dev/auth/components/email/_generated/component.js").ComponentApi<"authEmail">;
+  authPassword: import("@convex-dev/auth/components/password/_generated/component.js").ComponentApi<"authPassword">;
   rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
+  resend: import("@convex-dev/resend/_generated/component.js").ComponentApi<"resend">;
 };

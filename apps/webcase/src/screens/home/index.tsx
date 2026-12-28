@@ -13,15 +13,15 @@ import {
 } from 'react'
 
 import { AddLinkButton } from '@/components/AddLinkButton'
-import { EmptyState, InlineError } from '@/components/EmptyState'
+import { EmptyState } from '@/components/EmptyState'
 import { LibraryHeader } from '@/components/LibraryHeader'
 import { SearchField } from '@/components/SearchField'
 import { TagFilterBar } from '@/components/TagFilterBar'
 import { Button } from '@/components/ui/button'
 import { useClientDates } from '@/hooks/useClientDates'
 import { isTouchScreen } from '@/lib/touch'
-import { useSignOutMutation } from '@/modules/auth/mutations'
-import { useCurrentUser } from '@/modules/auth/queries'
+import { useSignOut } from '@/modules/auth/mutations'
+import { useCurrentUserEmail } from '@/modules/auth/queries'
 import { LinkDetailSheet } from '@/modules/link/components/LinkDetailSheet'
 import { LinkList, LinkListSkeleton } from '@/modules/link/components/LinkList'
 import { MESSAGES } from '@/modules/link/errors'
@@ -42,8 +42,8 @@ type HomeScreenProps = {
 }
 
 export const HomeScreen = ({ tag: tagParam, onTagChange }: HomeScreenProps) => {
-  const user = useCurrentUser()
-  const signOut = useSignOutMutation()
+  const email = useCurrentUserEmail()
+  const signOut = useSignOut()
   const library = useLibrary()
   const dates = useClientDates()
 
@@ -173,17 +173,8 @@ export const HomeScreen = ({ tag: tagParam, onTagChange }: HomeScreenProps) => {
     <main className="page-column fab-clearance">
       <LibraryHeader
         count={links?.length}
-        actions={
-          <AccountMenu
-            email={user?.email ?? null}
-            signingOut={signOut.isPending || signOut.isSuccess}
-            onSignOut={() => signOut.mutate()}
-          />
-        }
+        actions={<AccountMenu email={email} onSignOut={() => void signOut()} />}
       />
-      <InlineError className="mb-2">
-        {signOut.error && 'Couldn’t sign out. Try again.'}
-      </InlineError>
 
       {!empty && (
         <>
@@ -230,20 +221,6 @@ export const HomeScreen = ({ tag: tagParam, onTagChange }: HomeScreenProps) => {
               onClick={() => window.location.reload()}
             >
               Try again
-            </Button>
-          }
-        />
-      ) : library.status === 'signedOut' ? (
-        <EmptyState
-          tone="error"
-          title="You’re signed out."
-          action={
-            <Button
-              className="h-11 px-5"
-              nativeButton={false}
-              render={<Link to="/sign-in" search={{ redirect: '/' }} />}
-            >
-              Sign in
             </Button>
           }
         />

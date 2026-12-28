@@ -1,6 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 
-import { requireSignedIn } from '@/modules/auth/guards'
 import { openSearchSchema } from '@/modules/save/schema'
 import { parseSchemeLink } from '@/modules/save/scheme'
 
@@ -10,9 +9,7 @@ import { parseSchemeLink } from '@/modules/save/scheme'
 // saved until Save is tapped.
 export const Route = createFileRoute('/open')({
   validateSearch: openSearchSchema,
-  beforeLoad: ({ context, location, search }) => {
-    requireSignedIn({ context, location })
-
+  beforeLoad: ({ search }) => {
     const payload = parseSchemeLink(search.link)
     throw payload
       ? redirect({ to: '/save', search: payload, replace: true })

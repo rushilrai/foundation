@@ -10,13 +10,12 @@ import { countTags } from './utils'
 
 const linksQuery = convexQuery(api.modules.link.queries.list, {})
 
-export type LibraryStatus = 'loading' | 'error' | 'signedOut' | 'ready'
+export type LibraryStatus = 'loading' | 'error' | 'ready'
 
 /**
  * The signed-in user's whole library, newest saved first, kept live by the
- * Convex subscription, with its tags most used first. Not loaded on the
- * server: dates render on the client only, and a large library would bloat
- * the page.
+ * Convex subscription, with its tags most used first. Signed out it stays
+ * loading, for the moment before the layout (`_app.tsx`) goes to sign-in.
  */
 export function useLibrary() {
   const query = useQuery(linksQuery)
@@ -28,11 +27,9 @@ export function useLibrary() {
 
   const status: LibraryStatus = query.isError
     ? 'error'
-    : query.data && 'error' in query.data
-      ? 'signedOut'
-      : links
-        ? 'ready'
-        : 'loading'
+    : links
+      ? 'ready'
+      : 'loading'
 
   return { status, links, tagCounts, tags }
 }

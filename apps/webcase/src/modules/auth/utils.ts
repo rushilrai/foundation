@@ -1,6 +1,12 @@
 import type { AuthSearch } from './schema'
 
-const AUTH_PATHS = ['/sign-in', '/sign-up']
+const AUTH_PATHS = [
+  '/sign-in',
+  '/sign-up',
+  '/forgot-password',
+  '/validate-email',
+  '/reset-password',
+]
 
 // A fixed stand-in origin, so the check runs the same on the server (no
 // `window`) and in the browser. Never used for navigation.
@@ -41,4 +47,16 @@ export function authSearch(href: string): AuthSearch {
   const redirect = resolveRedirect(href)
 
   return redirect === '/' ? {} : { redirect }
+}
+
+// The emailed links carry no `redirect`, so it waits in this browser, the
+// only one where such a link works.
+const REDIRECT_KEY = 'webcase:redirect'
+
+export function rememberRedirect(redirect: string | undefined) {
+  localStorage.setItem(REDIRECT_KEY, redirect ?? '/')
+}
+
+export function rememberedRedirect() {
+  return localStorage.getItem(REDIRECT_KEY) ?? undefined
 }

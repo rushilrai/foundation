@@ -1,3 +1,4 @@
+import { getAuthUserId } from '@convex-dev/auth/server'
 import { v } from 'convex/values'
 
 import { internal } from '../../_generated/api'
@@ -26,7 +27,6 @@ import {
 import { rateLimiter } from '../../configs/rateLimiter'
 import { cleanImageUrl } from '../../lib/metadata/url'
 import { capText } from '../../lib/text'
-import { getUserId } from '../auth/helpers'
 import {
   changeLinkCount,
   countLinks,
@@ -82,7 +82,7 @@ export const create = mutation({
         error: 'UNAUTHORIZED' | 'INVALID_URL' | 'RATE_LIMITED' | 'LIBRARY_FULL'
       }
   > => {
-    const userId = await getUserId(ctx)
+    const userId = await getAuthUserId(ctx)
     if (!userId) {
       return { error: 'UNAUTHORIZED' }
     }
@@ -145,7 +145,7 @@ export const updateTags = mutation({
     ctx,
     args,
   ): Promise<{ success: true } | { error: 'UNAUTHORIZED' | 'NOT_FOUND' }> => {
-    const userId = await getUserId(ctx)
+    const userId = await getAuthUserId(ctx)
     if (!userId) {
       return { error: 'UNAUTHORIZED' }
     }
@@ -167,7 +167,7 @@ export const remove = mutation({
     ctx,
     args,
   ): Promise<{ success: true } | { error: 'UNAUTHORIZED' | 'NOT_FOUND' }> => {
-    const userId = await getUserId(ctx)
+    const userId = await getAuthUserId(ctx)
     if (!userId) {
       return { error: 'UNAUTHORIZED' }
     }
@@ -197,7 +197,7 @@ export const retrySummary = mutation({
         error: 'UNAUTHORIZED' | 'NOT_FOUND' | 'NOT_RETRYABLE' | 'RATE_LIMITED'
       }
   > => {
-    const userId = await getUserId(ctx)
+    const userId = await getAuthUserId(ctx)
     if (!userId) {
       return { error: 'UNAUTHORIZED' }
     }
@@ -258,7 +258,7 @@ export const importMany = mutation({
           'UNAUTHORIZED' | 'TOO_MANY_ITEMS' | 'RATE_LIMITED' | 'LIBRARY_FULL'
       }
   > => {
-    const userId = await getUserId(ctx)
+    const userId = await getAuthUserId(ctx)
     if (!userId) {
       return { error: 'UNAUTHORIZED' }
     }

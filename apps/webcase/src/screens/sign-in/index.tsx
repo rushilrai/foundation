@@ -1,126 +1,99 @@
+import { useSignInWithEmailPassword } from '@convex-dev/auth/methods/email-password/react'
+import { useAuthToken } from '@convex-dev/auth/react'
+import { api } from '@convex/_generated/api'
 import { useForm } from '@tanstack/react-form'
-import { Link, useHydrated } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router'
+import { useState } from 'react'
 
 import { InlineError } from '@/components/EmptyState'
 import { Button } from '@/components/ui/button'
 import { FieldGroup } from '@/components/ui/field'
-import { Wordmark } from '@/components/Wordmark'
+import { AuthLayout } from '@/modules/auth/components/AuthLayout'
 import { AuthTextField } from '@/modules/auth/components/AuthTextField'
-import { useSignInMutation } from '@/modules/auth/mutations'
+import { authErrorMessage } from '@/modules/auth/errors'
 import { signInSchema } from '@/modules/auth/schema'
 
-type SignInScreenProps = {
-  redirect: string | undefined
-}
-
-export const SignInScreen = ({ redirect }: SignInScreenProps) => {
-  const signIn = useSignInMutation(redirect)
+export const SignInScreen = () => {
+  const { signIn, pending } = useSignInWithEmailPassword(api.auth)
+  // Stays busy after success until the app opens.
+  const isBusy = useAuthToken() !== null || pending
+  const [error, setError] = useState<string | null>(null)
 
   const form = useForm({
     defaultValues: { email: '', password: '' },
-    validators: {
-      onChange: signInSchema,
-      onBlur: signInSchema,
-      onSubmit: signInSchema,
+    validators: { onChange: signInSchema },
+    onSubmit: async ({ value }) => {
+      setError(null)
+      const result = await signIn(value)
+      if (result.status === 'error')
+        setError(authErrorMessage(result.userError))
     },
-    // The error is shown from the mutation's state.
-    onSubmit: ({ value }) => signIn.mutateAsync(value).catch(() => undefined),
   })
 
-  // Stays busy after success while the page reloads into the app.
-  const isBusy = signIn.isPending || signIn.isSuccess
-  // Until React has hydrated the form, a submit would be the browser's own
-  // and lose the input (or, as a GET, put the password in the URL), so the
-  // button waits for it.
-  const hydrated = useHydrated()
-
   return (
-    <main className="page-column flex min-h-dvh flex-col">
-      <div className="flex flex-1 flex-col justify-center py-12">
-        <Wordmark className="text-3xl" />
+    <AuthLayout title="Sign in" description="Your saved links are waiting.">
+      <form
+        className="mt-8"
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault()
+          void form.handleSubmit()
+        }}
+      >
+        <FieldGroup>
+          <form.Field
+            name="email"
+            children={(field) => (
+              <AuthTextField
+                field={field}
+                label="Email"
+                type="email"
+                autoComplete="username"
+              />
+            )}
+          />
 
-        <h1 className="mt-10 font-serif text-2xl font-medium">Sign in</h1>
+          <form.Field
+            name="password"
+            children={(field) => (
+              <AuthTextField
+                field={field}
+                label="Password"
+                type="password"
+                autoComplete="current-password"
+              />
+            )}
+          />
 
-        <p className="mt-1 text-sm text-muted-foreground">
-          Your saved links are waiting.
-        </p>
+          <InlineError>{error}</InlineError>
 
-        <form
-          className="mt-8"
-          // Never a GET: a submit that somehow skips React keeps the
-          // password out of the URL and the history.
-          method="post"
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault()
-            void form.handleSubmit()
-          }}
+          <Button type="submit" size="lg" className="h-11" disabled={isBusy}>
+            {isBusy ? 'Signing in…' : 'Sign in'}
+          </Button>
+        </FieldGroup>
+      </form>
+
+      <p className="mt-8 text-sm text-muted-foreground">
+        New to Webcase?{' '}
+        <Link
+          to="/sign-up"
+          search
+          className="font-medium text-primary underline-offset-4 hover:underline"
         >
-          <FieldGroup>
-            <form.Field
-              name="email"
-              children={(field) => (
-                <AuthTextField
-                  name={field.name}
-                  label="Email"
-                  type="email"
-                  autoComplete="email"
-                  value={field.state.value}
-                  onChange={field.handleChange}
-                  onBlur={field.handleBlur}
-                  errors={field.state.meta.errors}
-                  showErrors={
-                    field.state.meta.isBlurred ||
-                    form.state.submissionAttempts > 0
-                  }
-                />
-              )}
-            />
+          Create an account
+        </Link>
+      </p>
 
-            <form.Field
-              name="password"
-              children={(field) => (
-                <AuthTextField
-                  name={field.name}
-                  label="Password"
-                  type="password"
-                  autoComplete="current-password"
-                  value={field.state.value}
-                  onChange={field.handleChange}
-                  onBlur={field.handleBlur}
-                  errors={field.state.meta.errors}
-                  showErrors={
-                    field.state.meta.isBlurred ||
-                    form.state.submissionAttempts > 0
-                  }
-                />
-              )}
-            />
-
-            <InlineError>{signIn.error?.message}</InlineError>
-
-            <Button
-              type="submit"
-              size="lg"
-              className="h-11"
-              disabled={isBusy || !hydrated}
-            >
-              {isBusy ? 'Signing in…' : 'Sign in'}
-            </Button>
-          </FieldGroup>
-        </form>
-
-        <p className="mt-8 text-sm text-muted-foreground">
-          New to Webcase?{' '}
-          <Link
-            to="/sign-up"
-            search={{ redirect }}
-            className="font-medium text-primary underline-offset-4 hover:underline"
-          >
-            Create an account
-          </Link>
-        </p>
-      </div>
-    </main>
+      <p className="mt-3 text-sm text-muted-foreground">
+        Forgot your password?{' '}
+        <Link
+          to="/forgot-password"
+          search
+          className="font-medium text-primary underline-offset-4 hover:underline"
+        >
+          Choose a new one
+        </Link>
+      </p>
+    </AuthLayout>
   )
 }
