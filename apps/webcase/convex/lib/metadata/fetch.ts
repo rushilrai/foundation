@@ -5,7 +5,7 @@ import { lookup } from 'node:dns/promises'
 import http, { type IncomingMessage } from 'node:http'
 import https from 'node:https'
 import type { LookupFunction } from 'node:net'
-import type { Readable } from 'node:stream'
+import { pipeline, type Readable, type Transform } from 'node:stream'
 import zlib from 'node:zlib'
 
 import { domainOf } from '../../../shared/url'
@@ -159,6 +159,14 @@ const requestOnce = (
     request.end()
   })
 
+// Not `pipe`, which leaves the decoder waiting forever when the response
+// stalls past the deadline or resets: `pipeline` destroys it, so the reader
+// gets the error. That is the only place it needs handling.
+const decompressed = (
+  response: IncomingMessage,
+  decoder: Transform,
+): Readable => pipeline(response, decoder, () => {})
+
 // The response body with its Content-Encoding undone, or null for an
 // encoding we didn't ask for.
 const decodedBody = (response: IncomingMessage): Readable | null => {
@@ -172,11 +180,11 @@ const decodedBody = (response: IncomingMessage): Readable | null => {
       return response
     case 'gzip':
     case 'x-gzip':
-      return response.pipe(zlib.createGunzip())
+      return decompressed(response, zlib.createGunzip())
     case 'deflate':
-      return response.pipe(zlib.createInflate())
+      return decompressed(response, zlib.createInflate())
     case 'br':
-      return response.pipe(zlib.createBrotliDecompress())
+      return decompressed(response, zlib.createBrotliDecompress())
     default:
       return null
   }

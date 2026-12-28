@@ -13,7 +13,6 @@
     "check": "prettier --check ."
   },
   "dependencies": {
-    "@ai-sdk/openai": "^4.0.115",
     "@base-ui/react": "^1.9.0",
     "@convex-dev/better-auth": "~0.13.0",
     "@convex-dev/rate-limiter": "^0.4.3",
@@ -21,6 +20,7 @@
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@fontsource-variable/newsreader": "^5.3.0",
     "@fontsource-variable/outfit": "^5.3.0",
+    "@openrouter/ai-sdk-provider": "^3.1.0",
     "@tabler/icons-react": "^3.51.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-form": "^1.33.5",

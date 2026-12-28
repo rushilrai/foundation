@@ -120,7 +120,6 @@ export const LinkItem = memo(function LinkItem({
     <LinkRow
       {...link}
       {...dates}
-      titleOpensLink
       onSelect={() => onOpen(link)}
       onTagSelect={onTagSelect}
     />

@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as LibraryRouteImport } from './routes/_library'
 import { Route as ImportRouteImport } from './routes/import'
-import { Route as KitRouteImport } from './routes/kit'
 import { Route as OpenRouteImport } from './routes/open'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignUpRouteImport } from './routes/sign-up'
@@ -26,11 +25,6 @@ const LibraryRoute = LibraryRouteImport.update({
 const ImportRoute = ImportRouteImport.update({
   id: '/import',
   path: '/import',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const KitRoute = KitRouteImport.update({
-  id: '/kit',
-  path: '/kit',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OpenRoute = OpenRouteImport.update({
@@ -67,7 +61,6 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof LibraryIndexRoute
   '/import': typeof ImportRoute
-  '/kit': typeof KitRoute
   '/open': typeof OpenRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
@@ -76,7 +69,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/import': typeof ImportRoute
-  '/kit': typeof KitRoute
   '/open': typeof OpenRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
@@ -88,7 +80,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_library': typeof LibraryRouteWithChildren
   '/import': typeof ImportRoute
-  '/kit': typeof KitRoute
   '/open': typeof OpenRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
@@ -101,7 +92,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/import'
-    | '/kit'
     | '/open'
     | '/sign-in'
     | '/sign-up'
@@ -110,7 +100,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/import'
-    | '/kit'
     | '/open'
     | '/sign-in'
     | '/sign-up'
@@ -121,7 +110,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_library'
     | '/import'
-    | '/kit'
     | '/open'
     | '/sign-in'
     | '/sign-up'
@@ -133,7 +121,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   LibraryRoute: typeof LibraryRouteWithChildren
   ImportRoute: typeof ImportRoute
-  KitRoute: typeof KitRoute
   OpenRoute: typeof OpenRoute
   SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
@@ -154,13 +141,6 @@ declare module '@tanstack/react-router' {
       path: '/import'
       fullPath: '/import'
       preLoaderRoute: typeof ImportRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/kit': {
-      id: '/kit'
-      path: '/kit'
-      fullPath: '/kit'
-      preLoaderRoute: typeof KitRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/open': {
@@ -224,7 +204,6 @@ const LibraryRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   LibraryRoute: LibraryRouteWithChildren,
   ImportRoute: ImportRoute,
-  KitRoute: KitRoute,
   OpenRoute: OpenRoute,
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,

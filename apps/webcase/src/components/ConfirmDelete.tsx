@@ -1,8 +1,6 @@
 import { IconTrash } from '@tabler/icons-react'
-import { useState } from 'react'
 
 import { InlineError } from '@/components/EmptyState'
-import { cn } from '@/components/lib/utils'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -15,37 +13,14 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 
-const DEFAULT_ERROR = 'Couldn’t delete the link. Try again.'
-
-// Convex handlers resolve with `{ error }` instead of throwing, so only an
-// explicit success counts: `true` or `{ success: true }`.
-const isSuccess = (result: unknown): boolean =>
-  result === true ||
-  (typeof result === 'object' &&
-    result !== null &&
-    'success' in result &&
-    result.success === true)
-
 type ConfirmDeleteProps = {
-  /**
-   * Runs on confirm. Uncontrolled, the dialog closes only when this returns
-   * or resolves to `true` or `{ success: true }` (e.g. the `remove`
-   * mutation's result); anything else, or a throw, keeps it open with an
-   * error. Controlled, it never closes itself.
-   */
-  onConfirm: () => unknown
-  /** Controlled open state. Pass with `onOpenChange`; the parent closes it on success. */
-  open?: boolean
-  onOpenChange?: (open: boolean) => void
-  /** Controlled busy state; otherwise busy while `onConfirm`'s promise is pending. */
-  pending?: boolean
-  /** Shown in the dialog. Uncontrolled, a failed confirm shows a default message. */
-  error?: React.ReactNode
-  label?: string
-  title?: string
-  description?: string
-  confirmLabel?: string
-  className?: string
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  pending: boolean
+  /** Shown in the dialog. */
+  error: React.ReactNode
+  /** Runs on confirm. The dialog never closes itself; the parent closes it. */
+  onConfirm: () => void
 }
 
 /**
@@ -53,84 +28,47 @@ type ConfirmDeleteProps = {
  * Fits at the bottom of the link detail sheet.
  */
 export const ConfirmDelete = ({
-  onConfirm,
-  open: openProp,
+  open,
   onOpenChange,
-  pending: pendingProp,
+  pending,
   error,
-  label = 'Delete link',
-  title = 'Delete this link?',
-  description = 'It leaves your library for good, along with its tags.',
-  confirmLabel = 'Delete',
-  className,
+  onConfirm,
 }: ConfirmDeleteProps) => {
-  const controlled = openProp !== undefined
-  const [openState, setOpenState] = useState(false)
-  const [running, setRunning] = useState(false)
-  const [failed, setFailed] = useState(false)
-
-  const open = controlled ? openProp : openState
-  const pending = pendingProp ?? running
-
-  const setOpen = (next: boolean) => {
-    if (next) setFailed(false)
-    if (!controlled) setOpenState(next)
-    onOpenChange?.(next)
-  }
-
-  const confirm = async () => {
-    setRunning(true)
-    setFailed(false)
-    try {
-      const result = await onConfirm()
-      if (controlled) return
-      if (isSuccess(result)) setOpenState(false)
-      else setFailed(true)
-    } catch {
-      setFailed(true)
-    } finally {
-      setRunning(false)
-    }
-  }
-
-  const shownError = error ?? (failed && !controlled ? DEFAULT_ERROR : null)
-
   return (
     <AlertDialog
       open={open}
       onOpenChange={(next) => {
-        if (!pending) setOpen(next)
+        if (!pending) onOpenChange(next)
       }}
     >
       <AlertDialogTrigger
         render={
           <Button
             variant="ghost"
-            className={cn(
-              'h-11 w-full justify-start gap-2 rounded-lg px-3 text-sm text-destructive hover:bg-destructive/5 hover:text-destructive aria-expanded:bg-destructive/5 aria-expanded:text-destructive',
-              className,
-            )}
+            className="h-11 w-full justify-start gap-2 rounded-lg px-3 text-sm text-destructive hover:bg-destructive/5 hover:text-destructive aria-expanded:bg-destructive/5 aria-expanded:text-destructive"
           />
         }
       >
         <IconTrash className="size-4.5" aria-hidden />
-        {label}
+        Delete link
       </AlertDialogTrigger>
 
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
+          <AlertDialogTitle>Delete this link?</AlertDialogTitle>
+          <AlertDialogDescription>
+            It leaves your library for good, along with its tags.
+          </AlertDialogDescription>
         </AlertDialogHeader>
-        <InlineError>{shownError}</InlineError>
+        <InlineError>{error}</InlineError>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
           <Button
             className="h-11 bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:border-destructive focus-visible:ring-destructive/30"
             disabled={pending}
-            onClick={confirm}
+            onClick={onConfirm}
           >
-            {pending ? 'Deleting…' : confirmLabel}
+            {pending ? 'Deleting…' : 'Delete'}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

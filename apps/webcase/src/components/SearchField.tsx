@@ -3,45 +3,34 @@ import { useId, useRef } from 'react'
 
 import { cn } from '@/components/lib/utils'
 
-type SearchFieldProps = Omit<
-  React.ComponentProps<'input'>,
-  'value' | 'onChange' | 'onSubmit' | 'type' | 'className' | 'ref'
-> & {
+type SearchFieldProps = {
   value: string
   onChange: (value: string) => void
   /** Enter or the keyboard's search key. */
   onSubmit?: (value: string) => void
   /** Called after the × button or Escape empties the field. */
   onClear?: () => void
-  /** Shows a running underline and `busyLabel`, e.g. while an answer is on its way. */
+  /** Shows a running underline and “asking…”, while an answer is on its way. */
   busy?: boolean
-  busyLabel?: string
-  /** Accessible name; the field has no visible label. */
-  label?: string
+  disabled?: boolean
+  maxLength?: number
   /** The input itself. */
   ref?: React.Ref<HTMLInputElement>
   /** On the surrounding form. */
   className?: string
 }
 
-/**
- * The library's search: a full-width underline, no box. Other input props
- * (`autoFocus`, `maxLength`, `name`, `onFocus`…) pass through to the input.
- */
+/** The library's search: a full-width underline, no box. */
 export const SearchField = ({
   value,
   onChange,
   onSubmit,
   onClear,
   busy = false,
-  busyLabel = 'asking…',
-  placeholder = 'Search or ask…',
-  label = 'Search your links',
   disabled,
+  maxLength,
   ref,
   className,
-  onKeyDown,
-  ...inputProps
 }: SearchFieldProps) => {
   const id = useId()
   const inputRef = useRef<HTMLInputElement | null>(null)
@@ -68,7 +57,7 @@ export const SearchField = ({
       }}
     >
       <label htmlFor={id} className="sr-only">
-        {label}
+        Search your links
       </label>
       <input
         id={id}
@@ -77,16 +66,15 @@ export const SearchField = ({
         autoComplete="off"
         autoCorrect="off"
         spellCheck={false}
-        {...inputProps}
+        maxLength={maxLength}
         ref={setInputRef}
         disabled={disabled}
         value={value}
-        placeholder={placeholder}
+        placeholder="Search or ask…"
         aria-busy={busy || undefined}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
-          onKeyDown?.(event)
-          if (event.key === 'Escape' && value && !event.defaultPrevented) {
+          if (event.key === 'Escape' && value) {
             event.preventDefault()
             clear()
           }
@@ -109,7 +97,7 @@ export const SearchField = ({
             )}
           >
             <IconSparkles className="size-3.5" aria-hidden />
-            {busyLabel}
+            asking…
           </span>
           <span
             aria-hidden

@@ -1,7 +1,5 @@
 import { IconSparkles, IconX } from '@tabler/icons-react'
 
-import { cn } from '@/components/lib/utils'
-
 type AnswerCardProps = {
   /** The short answer. Ignored while `loading` or when `error` is set. */
   answer?: React.ReactNode
@@ -10,10 +8,7 @@ type AnswerCardProps = {
   error?: React.ReactNode
   /** Shown small above the answer, e.g. the question that was asked. */
   question?: string
-  /** Below the answer: e.g. the links it was drawn from. */
-  children?: React.ReactNode
   onDismiss?: () => void
-  className?: string
 }
 
 /** The result of asking the library a question: a quietly tinted cobalt block. */
@@ -22,14 +17,12 @@ export const AnswerCard = ({
   loading = false,
   error,
   question,
-  children,
   onDismiss,
-  className,
 }: AnswerCardProps) => {
   return (
     <section
       aria-label="Answer"
-      className={cn('relative rounded-xl bg-primary/5 px-4 py-3.5', className)}
+      className="relative rounded-xl bg-primary/5 px-4 py-3.5"
     >
       <div className="flex items-center gap-1.5 pr-8 text-primary">
         <IconSparkles className="size-3.5 shrink-0" aria-hidden />
@@ -60,8 +53,6 @@ export const AnswerCard = ({
           </div>
         )}
       </div>
-
-      {!loading && !error && children && <div className="mt-3">{children}</div>}
 
       {onDismiss && (
         <button
