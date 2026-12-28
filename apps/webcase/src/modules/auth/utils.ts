@@ -17,7 +17,9 @@ const hasUnsafeCharacter = (value: string) =>
 // Where signing in comes back to: a path on this site, never an auth page,
 // else Home. The value is resolved the way a browser would resolve it
 // against this origin and must stay on it, so `//host`, `/\host`, `/\t/host`
-// (browsers drop tabs and newlines) and full URLs all fall back to Home.
+// (browsers drop tabs and newlines) and full URLs all fall back to Home. So
+// does a path that resolves to `//host`, like `/..//host`: what is returned is
+// resolved again, and would leave the site then.
 export function resolveRedirect(redirect: string | undefined) {
   // Control characters and backslashes are never part of a path we create.
   if (!redirect?.startsWith('/') || hasUnsafeCharacter(redirect)) return '/'
@@ -28,7 +30,7 @@ export function resolveRedirect(redirect: string | undefined) {
   } catch {
     return '/'
   }
-  if (url.origin !== BASE) return '/'
+  if (url.origin !== BASE || url.pathname.startsWith('//')) return '/'
   if (AUTH_PATHS.includes(url.pathname)) return '/'
 
   return `${url.pathname}${url.search}${url.hash}`
