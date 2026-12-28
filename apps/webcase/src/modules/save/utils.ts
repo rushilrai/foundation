@@ -2,23 +2,32 @@ import { domainOf, fallbackTitle, parseHttpUrl } from '@shared/url'
 
 import type { SharedPayload } from './schema'
 
-// An http(s) URL up to whitespace, angle brackets, quotes, backticks or the
-// CJK punctuation that apps put right after a link.
-const HTTP_URL = /https?:\/\/[^\s<>"'`，。、「」『』【】]+/i
+// An http(s) URL up to whitespace, angle brackets, double quotes, backticks or
+// the CJK punctuation that apps put right after a link. An apostrophe ends the
+// host but is part of what follows it ("/Joe's+Pizza").
+const HTTP_URL =
+  /https?:\/\/[^\s<>"'`/?#，。、「」『』【】]+(?:[/?#][^\s<>"`，。、「」『』【】]*)?/i
 
 // A host with at least one dot and a letters-only TLD, then an optional
 // path, query or fragment: "example.com", "www.example.com/page?x=1".
 const BARE_DOMAIN =
   /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}(?::\d{1,5})?(?:[/?#]\S*)?$/i
 
-const TRAILING_PUNCTUATION = /[.,;:!?…'"”’»*_~]$/
+const TRAILING_PUNCTUATION = /[.,;:!?…'"”’»]$/
 const CLOSERS: Record<string, string> = { ')': '(', ']': '[', '}': '{' }
+
+// The chat or Markdown emphasis marks `text` opens: those not right after a
+// letter or digit, where a mark closes or is part of the word.
+const openedIn = (text: string): string =>
+  text.match(/(?<![\p{L}\p{N}*_~])[*_~]+/gu)?.join('') ?? ''
 
 const count = (text: string, char: string) => text.split(char).length - 1
 
 // Drops punctuation that ends the sentence around a link rather than the
 // link itself: "…/page)." → "…/page", but "…/Foo_(bar)" keeps its bracket.
-const trimTrailing = (raw: string): string => {
+// `opened`: the emphasis marks opened before the link, whose closing ones
+// go too ("*https://…*"). Any other is the link's own ("/some_user_").
+const trimTrailing = (raw: string, opened: string): string => {
   let value = raw
   for (;;) {
     const last = value.at(-1)
@@ -26,7 +35,7 @@ const trimTrailing = (raw: string): string => {
     const opener = CLOSERS[last]
     if (opener) {
       if (count(value, last) <= count(value, opener)) return value
-    } else if (!TRAILING_PUNCTUATION.test(last)) {
+    } else if (!TRAILING_PUNCTUATION.test(last) && !opened.includes(last)) {
       return value
     }
     value = value.slice(0, -1)
@@ -36,8 +45,8 @@ const trimTrailing = (raw: string): string => {
 // The normalised href for something a person typed or pasted, when the
 // whole of it is a link: a full http(s) URL, or a bare domain, which is
 // taken as https. Null otherwise.
-export const toHttpUrl = (raw: string): string | null => {
-  const value = trimTrailing(raw.trim())
+export const toHttpUrl = (raw: string, opened = ''): string | null => {
+  const value = trimTrailing(raw.trim(), opened)
   if (!value) return null
 
   if (/^https?:\/\//i.test(value)) {
@@ -59,7 +68,7 @@ export const findUrl = (text: string | undefined): string | null => {
 
   const match = HTTP_URL.exec(text)
   if (match) {
-    const href = toHttpUrl(match[0])
+    const href = toHttpUrl(match[0], openedIn(text.slice(0, match.index)))
     if (href) return href
   }
 
@@ -67,7 +76,7 @@ export const findUrl = (text: string | undefined): string | null => {
   if (whole) return whole
 
   const www = text.split(/\s+/).find((word) => /^www\./i.test(word))
-  return www ? toHttpUrl(www) : null
+  return www ? toHttpUrl(www, openedIn(text)) : null
 }
 
 // The link a share carried: `url` first, then the first link inside
