@@ -27,8 +27,6 @@ type TagPickerProps = {
   ref?: React.Ref<HTMLInputElement>
   /** For a form that submits or closes while a tag is still being typed. */
   actionsRef?: React.Ref<TagPickerActions>
-  label?: string
-  placeholder?: string
   className?: string
 }
 
@@ -65,8 +63,6 @@ export const TagPicker = ({
   error,
   ref,
   actionsRef,
-  label = 'Tags',
-  placeholder = 'Add a tag…',
   className,
 }: TagPickerProps) => {
   const id = useId()
@@ -139,7 +135,7 @@ export const TagPicker = ({
   return (
     <div className={cn('flex flex-col gap-3', className)}>
       <SectionLabel as="label" htmlFor={inputId}>
-        {label}
+        Tags
       </SectionLabel>
 
       {value.length > 0 && (
@@ -193,7 +189,7 @@ export const TagPicker = ({
           disabled={disabled}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          placeholder={full ? `${MAX_TAGS} tags at most` : placeholder}
+          placeholder={full ? `${MAX_TAGS} tags at most` : 'Add a tag…'}
           value={full ? '' : query}
           onChange={(event) => {
             // Mobile keyboards often send the comma only as input, not as a key.

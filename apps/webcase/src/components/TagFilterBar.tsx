@@ -9,8 +9,6 @@ type TagFilterBarProps = {
   /** The selected tag, or null for all links. */
   active: string | null
   onChange: (tag: string | null) => void
-  allLabel?: string
-  label?: string
   className?: string
 }
 
@@ -45,8 +43,6 @@ export const TagFilterBar = ({
   tags,
   active,
   onChange,
-  allLabel = 'all',
-  label = 'Filter by tag',
   className,
 }: TagFilterBarProps) => {
   const scrollerRef = useRef<HTMLDivElement>(null)
@@ -135,7 +131,7 @@ export const TagFilterBar = ({
     <div
       ref={scrollerRef}
       role="toolbar"
-      aria-label={label}
+      aria-label="Filter by tag"
       aria-orientation="horizontal"
       onScroll={updateAtEnd}
       onKeyDown={onKeyDown}
@@ -148,7 +144,7 @@ export const TagFilterBar = ({
       {items.map(({ tag, count }, index) => (
         <FilterItem
           key={tag ?? ''}
-          name={tag ?? allLabel}
+          name={tag ?? 'all'}
           count={count}
           pressed={active === tag}
           tabIndex={index === tabIndex ? 0 : -1}

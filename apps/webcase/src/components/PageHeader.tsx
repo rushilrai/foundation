@@ -6,15 +6,10 @@ type PageHeaderProps = {
   title: React.ReactNode
   /** The back link, e.g. `<Link to="/" />`; it gets the button's look. */
   back: React.ReactElement
-  backLabel?: string
 }
 
 /** A page away from the library: `‹ Library` on top, then the serif title. */
-export const PageHeader = ({
-  title,
-  back,
-  backLabel = 'Library',
-}: PageHeaderProps) => {
+export const PageHeader = ({ title, back }: PageHeaderProps) => {
   return (
     <>
       <header className="flex h-14 items-center">
@@ -25,7 +20,7 @@ export const PageHeader = ({
           render={back}
         >
           <IconChevronLeft data-icon="inline-start" aria-hidden />
-          {backLabel}
+          Library
         </Button>
       </header>
 

@@ -1,6 +1,5 @@
 import { useState } from 'react'
 
-import { cn } from '@/components/lib/utils'
 import { Skeleton } from '@/components/ui/skeleton'
 
 type LinkPreviewCardProps = {
@@ -9,7 +8,6 @@ type LinkPreviewCardProps = {
   description?: string
   /** The page's preview image; dropped cleanly if it fails to load. */
   image?: string
-  className?: string
 }
 
 /** What a link will look like once saved: image, mono domain, serif title, description. */
@@ -18,18 +16,12 @@ export const LinkPreviewCard = ({
   domain,
   description,
   image,
-  className,
 }: LinkPreviewCardProps) => {
   const [failedImage, setFailedImage] = useState<string | null>(null)
   const showImage = Boolean(image) && failedImage !== image
 
   return (
-    <div
-      className={cn(
-        'overflow-hidden rounded-xl bg-card ring-1 ring-border',
-        className,
-      )}
-    >
+    <div className="overflow-hidden rounded-xl bg-card ring-1 ring-border">
       {showImage && image && (
         <div className="aspect-video overflow-hidden border-b bg-muted">
           <img
@@ -67,24 +59,13 @@ export const LinkPreviewCard = ({
 }
 
 /** The preview while the page is being read. */
-export const LinkPreviewCardSkeleton = ({
-  withImage = true,
-  className,
-}: {
-  withImage?: boolean
-  className?: string
-}) => {
+export const LinkPreviewCardSkeleton = () => {
   return (
-    <div
-      className={cn(
-        'overflow-hidden rounded-xl bg-card ring-1 ring-border',
-        className,
-      )}
-    >
+    <div className="overflow-hidden rounded-xl bg-card ring-1 ring-border">
       <span className="sr-only" role="status">
         Reading the page…
       </span>
-      {withImage && <Skeleton className="aspect-video rounded-none" />}
+      <Skeleton className="aspect-video rounded-none" />
       <div className="flex flex-col gap-2 p-4">
         <Skeleton className="h-2.5 w-28 rounded-full" />
         <Skeleton className="mt-1 h-4 w-11/12 rounded-full" />
