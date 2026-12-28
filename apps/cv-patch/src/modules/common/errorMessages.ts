@@ -16,8 +16,6 @@ const ERROR_MESSAGES: Record<string, string> = {
     'Every skill link text must appear in its skill line (once per link). Fix or remove the link and save again.',
   UNSUPPORTED_FILE_TYPE: 'Only .docx files are supported.',
   UPLOAD_FAILED: 'The file could not be uploaded. Try again.',
-  PATCHED_FILE_NOT_AVAILABLE: 'The DOCX is not ready yet.',
-  PDF_NOT_AVAILABLE: 'The PDF is not ready yet.',
 }
 
 export function getErrorMessage(
