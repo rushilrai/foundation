@@ -1,19 +1,31 @@
-import { Outlet } from '@tanstack/react-router'
+import { Navigate, Outlet } from '@tanstack/react-router'
+import { Authenticated, AuthLoading, Unauthenticated } from 'convex/react'
 
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
-import { useEnsureUser } from '@/modules/auth/mutations'
 import { AppSidebar } from './components/app-sidebar'
 
 export function DashboardScreen() {
-  useEnsureUser()
-
   return (
-    <SidebarProvider>
-      <AppSidebar />
+    <>
+      <AuthLoading>
+        <p role="status" className="p-6 text-sm text-muted-foreground">
+          Loading...
+        </p>
+      </AuthLoading>
 
-      <SidebarInset>
-        <Outlet />
-      </SidebarInset>
-    </SidebarProvider>
+      <Authenticated>
+        <SidebarProvider>
+          <AppSidebar />
+
+          <SidebarInset>
+            <Outlet />
+          </SidebarInset>
+        </SidebarProvider>
+      </Authenticated>
+
+      <Unauthenticated>
+        <Navigate to="/sign-in" replace />
+      </Unauthenticated>
+    </>
   )
 }

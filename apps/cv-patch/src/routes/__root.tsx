@@ -1,5 +1,6 @@
-import { ClerkProvider, useAuth } from '@clerk/tanstack-react-start'
+import { ConvexAuthProvider } from '@convex-dev/auth/react'
 import type { ConvexQueryClient } from '@convex-dev/react-query'
+import { api } from '@convex/_generated/api.js'
 import type { QueryClient } from '@tanstack/react-query'
 import {
   createRootRouteWithContext,
@@ -7,7 +8,6 @@ import {
   Outlet,
   Scripts,
 } from '@tanstack/react-router'
-import { ConvexProviderWithClerk } from 'convex/react-clerk'
 
 import styles from '../index.css?url'
 
@@ -43,14 +43,12 @@ function RootComponent() {
 
   return (
     <RootDocument>
-      <ClerkProvider>
-        <ConvexProviderWithClerk
-          client={convexQueryClient.convexClient}
-          useAuth={useAuth}
-        >
-          <Outlet />
-        </ConvexProviderWithClerk>
-      </ClerkProvider>
+      <ConvexAuthProvider
+        client={convexQueryClient.convexClient}
+        api={api.auth}
+      >
+        <Outlet />
+      </ConvexAuthProvider>
     </RootDocument>
   )
 }

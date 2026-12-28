@@ -1,6 +1,7 @@
+import { getAuthUserId } from '@convex-dev/auth/server'
+
 import type { Doc, Id } from '../../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
-import { getByExternalId } from '../user/helpers'
 
 export const getById = async (
   ctx: QueryCtx | MutationCtx,
@@ -18,17 +19,10 @@ export const getById = async (
 export const getByIdWithAuth = async (
   ctx: QueryCtx | MutationCtx,
   patchId: Id<'patches'>,
-): Promise<
-  { patch: Doc<'patches'>; user: Doc<'users'> } | { error: string }
-> => {
-  const identity = await ctx.auth.getUserIdentity()
-  if (!identity) {
+): Promise<{ patch: Doc<'patches'> } | { error: string }> => {
+  const userId = await getAuthUserId(ctx)
+  if (!userId) {
     return { error: 'UNAUTHORIZED' }
-  }
-
-  const user = await getByExternalId(ctx, identity.subject)
-  if (!user) {
-    return { error: 'USER_NOT_FOUND' }
   }
 
   const patch = await getById(ctx, patchId)
@@ -36,11 +30,11 @@ export const getByIdWithAuth = async (
     return { error: 'PATCH_NOT_FOUND' }
   }
 
-  if (patch.userId !== user._id) {
+  if (patch.userId !== userId) {
     return { error: 'FORBIDDEN' }
   }
 
-  return { patch, user }
+  return { patch }
 }
 
 export const getPatchesForResume = async (

@@ -1,6 +1,7 @@
+import { getAuthUserId } from '@convex-dev/auth/server'
+
 import type { Doc, Id } from '../../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
-import { getByExternalId } from '../user/helpers'
 
 export const getById = async (
   ctx: QueryCtx | MutationCtx,
@@ -18,17 +19,10 @@ export const getById = async (
 export const getByIdWithAuth = async (
   ctx: QueryCtx | MutationCtx,
   resumeId: Id<'resumes'>,
-): Promise<
-  { resume: Doc<'resumes'>; user: Doc<'users'> } | { error: string }
-> => {
-  const identity = await ctx.auth.getUserIdentity()
-  if (!identity) {
+): Promise<{ resume: Doc<'resumes'> } | { error: string }> => {
+  const userId = await getAuthUserId(ctx)
+  if (!userId) {
     return { error: 'UNAUTHORIZED' }
-  }
-
-  const user = await getByExternalId(ctx, identity.subject)
-  if (!user) {
-    return { error: 'USER_NOT_FOUND' }
   }
 
   const resume = await getById(ctx, resumeId)
@@ -36,11 +30,11 @@ export const getByIdWithAuth = async (
     return { error: 'RESUME_NOT_FOUND' }
   }
 
-  if (resume.userId !== user._id) {
+  if (resume.userId !== userId) {
     return { error: 'FORBIDDEN' }
   }
 
-  return { resume, user }
+  return { resume }
 }
 
 export const getUserResumes = async (

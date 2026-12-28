@@ -1,8 +1,8 @@
+import { getAuthUserId } from '@convex-dev/auth/server'
 import { v } from 'convex/values'
 
 import type { Doc } from '../../_generated/dataModel'
 import { internalQuery, query } from '../../_generated/server'
-import { getByExternalId } from '../user/helpers'
 import { getById, getByIdWithAuth, getUserResumes } from './helpers'
 
 export const list = query({
@@ -10,17 +10,12 @@ export const list = query({
   handler: async (
     ctx,
   ): Promise<{ resumes: Array<Doc<'resumes'>> } | { error: string }> => {
-    const identity = await ctx.auth.getUserIdentity()
-    if (!identity) {
+    const userId = await getAuthUserId(ctx)
+    if (!userId) {
       return { error: 'UNAUTHORIZED' }
     }
 
-    const user = await getByExternalId(ctx, identity.subject)
-    if (!user) {
-      return { error: 'USER_NOT_FOUND' }
-    }
-
-    const resumes = await getUserResumes(ctx, user._id)
+    const resumes = await getUserResumes(ctx, userId)
 
     return { resumes }
   },

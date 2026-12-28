@@ -1,4 +1,4 @@
-import { SignOutButton, useUser } from '@clerk/tanstack-react-start'
+import { useAuthActions } from '@convex-dev/auth/react'
 import { IconFileText, IconLogout, IconPlus } from '@tabler/icons-react'
 import { Link, useLocation } from '@tanstack/react-router'
 
@@ -15,13 +15,15 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar'
+import { useCurrentUser } from '@/modules/auth/queries'
 import { UploadResumeDialog } from '@/modules/resume/components/UploadResumeDialog'
 import { useResumeList } from '@/modules/resume/queries'
 
 export const AppSidebar = () => {
   const location = useLocation()
   const resumesResult = useResumeList()
-  const { user } = useUser()
+  const currentUser = useCurrentUser()
+  const { signOut } = useAuthActions()
 
   const resumes =
     resumesResult && !('error' in resumesResult) ? resumesResult.resumes : []
@@ -80,13 +82,18 @@ export const AppSidebar = () => {
       </SidebarContent>
 
       <SidebarFooter className="flex-row items-center justify-between p-4">
-        <span className="truncate text-sm">{user?.fullName}</span>
+        <span className="truncate text-sm">
+          {currentUser && 'email' in currentUser && currentUser.email}
+        </span>
 
-        <SignOutButton>
-          <Button variant="outline" size="icon-sm">
-            <IconLogout className="size-4" />
-          </Button>
-        </SignOutButton>
+        <Button
+          variant="outline"
+          size="icon-sm"
+          aria-label="Sign out"
+          onClick={signOut}
+        >
+          <IconLogout className="size-4" />
+        </Button>
       </SidebarFooter>
     </Sidebar>
   )

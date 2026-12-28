@@ -1,5 +1,5 @@
 import { api } from '@convex/_generated/api.js'
-import { useAction, useMutation } from 'convex/react'
+import { useMutation } from 'convex/react'
 
 export function useCreateResume() {
   return useMutation(api.modules.resume.mutations.create)
@@ -10,5 +10,5 @@ export function useUpdateResumeData() {
 }
 
 export function useGenerateResumeUploadUrl() {
-  return useAction(api.modules.resume.actions.generateUploadUrl)
+  return useMutation(api.modules.resume.mutations.generateUploadUrl)
 }

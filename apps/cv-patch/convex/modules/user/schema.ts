@@ -1,17 +1,16 @@
 import { defineTable } from 'convex/server'
 import { v } from 'convex/values'
 
-export const userFields = {
-  externalId: v.string(),
-  email: v.string(),
-  firstName: v.string(),
-  lastName: v.string(),
-  imageUrl: v.nullable(v.string()),
-  deleted: v.boolean(),
-  createdAt: v.number(),
-  updatedAt: v.number(),
-}
-
-export const userTable = defineTable(userFields)
-  .index('by_externalId', ['externalId'])
-  .index('by_email', ['email'])
+// Convex Auth keeps the email and the password, so a user row has no fields.
+// The optional fields only exist for the one user from before Convex Auth:
+// delete them and the `moveOldUserData` mutation once it has been run.
+export const userTable = defineTable({
+  externalId: v.optional(v.string()),
+  email: v.optional(v.string()),
+  firstName: v.optional(v.string()),
+  lastName: v.optional(v.string()),
+  imageUrl: v.optional(v.nullable(v.string())),
+  deleted: v.optional(v.boolean()),
+  createdAt: v.optional(v.number()),
+  updatedAt: v.optional(v.number()),
+})
