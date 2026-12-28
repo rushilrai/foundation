@@ -88,6 +88,14 @@ describe('extractPlainText', () => {
     expect(lines[5]).toBe('Analyst\tLondon | 2020')
   })
 
+  it('reads past empty self-closing text elements', () => {
+    expect(
+      extractPlainText(
+        '<w:p><w:r><w:t/></w:r><w:r><w:t xml:space="preserve" /></w:r><w:r><w:t>Jane</w:t></w:r></w:p>',
+      ),
+    ).toBe('Jane')
+  })
+
   it('leaves link text bare without relationship targets', () => {
     const plain = extractPlainText(DOCUMENT_XML).split('\n')
 

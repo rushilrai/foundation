@@ -72,12 +72,13 @@ export function extractTextFromParagraph(paragraphXml: string): string {
   const normalized = paragraphXml
     .replace(/<w:tab[^>]*\/>/g, '<w:t>\t</w:t>')
     .replace(/<w:br[^>]*\/>/g, '<w:t>\n</w:t>')
-  const textRegex = /<w:t\b[^>]*>([\s\S]*?)<\/w:t>/g
+  // An empty text element may be self-closing.
+  const textRegex = /<w:t\b[^>]*?(?:\/>|>([\s\S]*?)<\/w:t>)/g
   const parts: Array<string> = []
   let match: RegExpExecArray | null
 
   while ((match = textRegex.exec(normalized)) !== null) {
-    parts.push(decodeXml(match[1]))
+    parts.push(decodeXml(match[1] ?? ''))
   }
 
   return parts.join('')
