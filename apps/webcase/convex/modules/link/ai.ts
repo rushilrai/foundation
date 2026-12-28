@@ -1,15 +1,11 @@
 'use node'
 
-import { experimental_decide, generateText, Output } from 'ai'
+import { generateText, Output } from 'ai'
 import { z } from 'zod'
 
 import type { Id } from '../../_generated/dataModel'
 import { cutText } from '../../../shared/text'
-import {
-  DEFAULT_REASONING_EFFORT,
-  getOpenAI,
-  OpenAIModels,
-} from '../../configs/ai'
+import { decisionModel, textModel } from '../../configs/ai'
 import { capWords } from '../../lib/text'
 import type { AskEntry, TagStat } from './queries'
 
@@ -76,9 +72,8 @@ export const suggestTags = async (
   tagStats: Array<TagStat>,
   userId: string,
 ): Promise<Array<TagSuggestion>> => {
-  const openai = getOpenAI()
   const candidates = tagStats.slice(0, MAX_TAG_QUESTIONS)
-  if (!openai || candidates.length === 0) {
+  if (candidates.length === 0) {
     return []
   }
 
@@ -104,19 +99,22 @@ export const suggestTags = async (
   )
 
   try {
-    const { answers } = await experimental_decide({
-      model: openai.decisionModel(OpenAIModels['gpt-6-luna']),
+    // Called directly: this provider release doesn't take the page state in
+    // the form `experimental_decide` now passes it.
+    const { answers } = await decisionModel.doEvaluate({
       state: `The user is saving a link to their personal library and wants tags from the ones they already use. ${UNTRUSTED_NOTE}\n\n${pageBlock(page, 600)}\n\n<user_tags>\n${asData(JSON.stringify(userTags))}\n</user_tags>`,
       questions,
-      maxRetries: 1,
       abortSignal: AbortSignal.timeout(15_000),
-      providerOptions: { openai: { safetyIdentifier: userId.slice(0, 128) } },
+      providerOptions: { openrouter: { user: userId } },
     })
 
-    const scored = candidates.map((stat, index) => ({
-      tag: stat.tag,
-      probability: answers[`tag${index}`]?.probability ?? 0,
-    }))
+    const scored = candidates.map((stat, index) => {
+      const answer = answers[`tag${index}`]
+      return {
+        tag: stat.tag,
+        probability: answer?.type === 'boolean' ? answer.probability : 0,
+      }
+    })
     scored.sort((a, b) => b.probability - a.probability)
 
     console.log('[suggestTags] Top probabilities', {
@@ -150,19 +148,14 @@ const cleanSummary = (text: string): string | undefined => {
   return capWords(summary, MAX_SUMMARY_LENGTH) || undefined
 }
 
-// One plain sentence, or null when the key is missing or the call fails.
+// One plain sentence, or null when the call fails.
 export const summarizePage = async (
   page: PageFacts,
   userId: string,
 ): Promise<string | null> => {
-  const openai = getOpenAI()
-  if (!openai) {
-    return null
-  }
-
   try {
     const { text } = await generateText({
-      model: openai.responses(OpenAIModels['gpt-5.6-luna']),
+      model: textModel,
       instructions: `You write the one-line summary shown under a link in someone's saved-links library.
 Write exactly one plain sentence of at most 160 characters saying what the link is.
 For a place (restaurant, cafe, shop, venue, park…), say what kind of place it is and where it is (neighbourhood and city).
@@ -173,13 +166,7 @@ ${UNTRUSTED_NOTE}`,
       prompt: pageBlock(page, 1500),
       maxRetries: 1,
       abortSignal: AbortSignal.timeout(30_000),
-      providerOptions: {
-        openai: {
-          reasoningEffort: DEFAULT_REASONING_EFFORT,
-          reasoningSummary: null,
-          safetyIdentifier: userId.slice(0, 128),
-        },
-      },
+      providerOptions: { openrouter: { user: userId } },
     })
 
     return cleanSummary(text) ?? null
@@ -213,11 +200,6 @@ export const answerQuestion = async (
   entries: Array<AskEntry>,
   userId: string,
 ): Promise<{ answer: string; linkIds: Array<Id<'links'>> } | null> => {
-  const openai = getOpenAI()
-  if (!openai) {
-    return null
-  }
-
   const links = entries.slice(0, MAX_ASK_LINKS)
   // index | title | domain | tags | summary (or description when no summary)
   const lines = links.map(
@@ -227,7 +209,7 @@ export const answerQuestion = async (
 
   try {
     const { output } = await generateText({
-      model: openai.responses(OpenAIModels['gpt-5.6-luna']),
+      model: textModel,
       output: Output.object({ schema: askOutputSchema }),
       instructions: `You answer questions about the user's own library of saved links.
 Each line of the library is one link: "index | title | domain | tags | summary". Tags are the user's own labels; a place's title often carries its rating and kind (e.g. "Mughlai restaurant") and its summary or description says where it is.
@@ -239,13 +221,7 @@ ${UNTRUSTED_NOTE}`,
       prompt: `<library>\n${lines.join('\n')}\n</library>\n\nQuestion: ${asData(JSON.stringify(question))}`,
       maxRetries: 1,
       abortSignal: AbortSignal.timeout(60_000),
-      providerOptions: {
-        openai: {
-          reasoningEffort: DEFAULT_REASONING_EFFORT,
-          reasoningSummary: null,
-          safetyIdentifier: userId.slice(0, 128),
-        },
-      },
+      providerOptions: { openrouter: { user: userId } },
     })
 
     const linkIds: Array<Id<'links'>> = []
