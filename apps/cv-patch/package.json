@@ -13,8 +13,7 @@
     "format": "prettier --write .",
     "check": "prettier --check .",
     "render:template": "node scripts/render-template.mjs",
-    "encode:template": "node scripts/encode-template.mjs",
-    "build:template": "python3 scripts/build-template.py"
+    "encode:template": "node scripts/encode-template.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.111",
