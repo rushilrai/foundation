@@ -7,6 +7,7 @@ import { MAX_TITLE_LENGTH, MAX_URL_LENGTH } from './limits'
 import { urlRuleFor } from './sites'
 import { decodePath } from './sites/types'
 import { YOUTU_BE_HOST, YOUTUBE_HOSTS } from './sites/youtube'
+import { cutText } from './text'
 
 // Query parameters that only say where a click came from. They are dropped
 // when a URL is normalised, so the same page shared twice (Pocket added
@@ -126,8 +127,8 @@ export const domainOf = (url: URL): string =>
 // Host plus path, e.g. "example.com/blog/post": the title of a link whose
 // page gave none, unless its site rule derives a better one from the URL.
 export const hostPathTitle = (url: URL): string =>
-  `${domainOf(url)}${decodePath(url.pathname).replace(/\/+$/, '')}`.slice(
-    0,
+  cutText(
+    `${domainOf(url)}${decodePath(url.pathname).replace(/\/+$/, '')}`,
     MAX_TITLE_LENGTH,
   )
 
@@ -136,7 +137,7 @@ export const hostPathTitle = (url: URL): string =>
 // title from the URL is a per-site opt-in, never a generic guess:
 // "uber.com/en-US/blog/engineering" is not a title called "En US".
 export const urlTitle = (url: URL): string | null =>
-  urlRuleFor(url)?.title?.(url)?.slice(0, MAX_TITLE_LENGTH) || null
+  cutText(urlRuleFor(url)?.title?.(url) ?? '', MAX_TITLE_LENGTH) || null
 
 // Title used when neither a site rule nor the page gave one: the title
 // the site puts in its URL, else host plus path. The save sheet shows the

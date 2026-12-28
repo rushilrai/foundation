@@ -3,6 +3,7 @@ import { v } from 'convex/values'
 import type { Doc, Id } from '../../_generated/dataModel'
 import { internalQuery, query } from '../../_generated/server'
 import type { TagCount } from '../../../shared/tags'
+import { cutText } from '../../../shared/text'
 import { getUserId } from '../auth/helpers'
 import { getByUrl, getUserLinks } from './helpers'
 
@@ -58,7 +59,7 @@ export const tagStatsInternal = internalQuery({
         const stat = stats.get(tag) ?? { tag, count: 0, examples: [] }
         stat.count += 1
         if (stat.examples.length < MAX_TAG_EXAMPLES) {
-          stat.examples.push(link.title.slice(0, 100))
+          stat.examples.push(cutText(link.title, 100))
         }
         stats.set(tag, stat)
       }

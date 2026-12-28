@@ -4,11 +4,13 @@ import { experimental_decide, generateText, Output } from 'ai'
 import { z } from 'zod'
 
 import type { Id } from '../../_generated/dataModel'
+import { cutText } from '../../../shared/text'
 import {
   DEFAULT_REASONING_EFFORT,
   getOpenAI,
   OpenAIModels,
 } from '../../configs/ai'
+import { capWords } from '../../lib/text'
 import type { AskEntry, TagStat } from './queries'
 
 // Everything a prompt says about a page comes from that page, so it is
@@ -144,15 +146,8 @@ const cleanSummary = (text: string): string | undefined => {
     .trim()
     .replace(/^["'“”]+|["'“”]+$/g, '')
     .trim()
-  if (!summary) {
-    return undefined
-  }
-  if (summary.length <= MAX_SUMMARY_LENGTH) {
-    return summary
-  }
 
-  const cut = summary.slice(0, MAX_SUMMARY_LENGTH - 1)
-  return `${cut.slice(0, cut.lastIndexOf(' ')).trimEnd() || cut}…`
+  return capWords(summary, MAX_SUMMARY_LENGTH) || undefined
 }
 
 // One plain sentence, or null when the key is missing or the call fails.
@@ -207,23 +202,11 @@ const askOutputSchema = z.object({
 })
 
 const compact = (value: string | undefined, max: number): string =>
-  asData(
-    (value ?? '')
-      .replace(/[\s|]+/g, ' ')
-      .trim()
-      .slice(0, max),
-  )
+  asData(cutText((value ?? '').replace(/[\s|]+/g, ' ').trim(), max))
 
 // At most MAX_ANSWER_LENGTH characters, cut at a word.
-const capAnswer = (text: string): string => {
-  const answer = text.replace(/\s+/g, ' ').trim()
-  if (answer.length <= MAX_ANSWER_LENGTH) {
-    return answer
-  }
-
-  const cut = answer.slice(0, MAX_ANSWER_LENGTH - 1)
-  return `${cut.slice(0, cut.lastIndexOf(' ')).trimEnd() || cut}…`
-}
+const capAnswer = (text: string): string =>
+  capWords(text.replace(/\s+/g, ' ').trim(), MAX_ANSWER_LENGTH)
 
 export const answerQuestion = async (
   question: string,
