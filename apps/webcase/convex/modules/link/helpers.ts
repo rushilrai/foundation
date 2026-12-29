@@ -16,7 +16,7 @@ export const mergeTags = (
 // `url` must already be normalised (parseHttpUrl(...).href).
 export const getByUrl = async (
   ctx: QueryCtx,
-  userId: string,
+  userId: Id<'users'>,
   url: string,
 ): Promise<Doc<'links'> | null> =>
   await ctx.db
@@ -28,7 +28,7 @@ export const getByUrl = async (
 // report both cases as NOT_FOUND so ids of other users' links leak nothing.
 export const getOwned = async (
   ctx: QueryCtx,
-  userId: string,
+  userId: Id<'users'>,
   linkId: Id<'links'>,
 ): Promise<Doc<'links'> | null> => {
   const link = await ctx.db.get(linkId)
@@ -39,7 +39,7 @@ export const getOwned = async (
 // Newest saved first.
 export const getUserLinks = async (
   ctx: QueryCtx,
-  userId: string,
+  userId: Id<'users'>,
 ): Promise<Array<Doc<'links'>>> =>
   await ctx.db
     .query('links')
@@ -47,7 +47,7 @@ export const getUserLinks = async (
     .order('desc')
     .collect()
 
-const getLinkCountRow = async (ctx: QueryCtx, userId: string) =>
+const getLinkCountRow = async (ctx: QueryCtx, userId: Id<'users'>) =>
   await ctx.db
     .query('linkCounts')
     .withIndex('by_user', (q) => q.eq('userId', userId))
@@ -58,7 +58,7 @@ const getLinkCountRow = async (ctx: QueryCtx, userId: string) =>
 // insert or delete writes the row.
 export const countLinks = async (
   ctx: QueryCtx,
-  userId: string,
+  userId: Id<'users'>,
 ): Promise<number> => {
   const row = await getLinkCountRow(ctx, userId)
 
@@ -70,7 +70,7 @@ export const countLinks = async (
 // transactions, so the count can't drift from the table.
 export const changeLinkCount = async (
   ctx: MutationCtx,
-  userId: string,
+  userId: Id<'users'>,
   delta: number,
 ): Promise<void> => {
   const row = await getLinkCountRow(ctx, userId)

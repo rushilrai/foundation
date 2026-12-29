@@ -2,9 +2,7 @@ import { defineTable } from 'convex/server'
 import { v } from 'convex/values'
 
 const linkFields = {
-  // The users row's id. A string while links saved before Convex Auth still
-  // hold their old user id (moveOldLinks, modules/user/mutations.ts).
-  userId: v.string(),
+  userId: v.id('users'),
   // Normalised href (see parseHttpUrl): duplicates are matched on it.
   url: v.string(),
   // Host of the final page, without www.
@@ -37,7 +35,6 @@ export const linkTable = defineTable(linkFields)
 // changeLinkCount (helpers.ts), in the same mutation as every insert into
 // and delete from `links`. A user with no row yet is counted from `links`.
 export const linkCountTable = defineTable({
-  // As in `links`.
-  userId: v.string(),
+  userId: v.id('users'),
   count: v.number(),
 }).index('by_user', ['userId'])

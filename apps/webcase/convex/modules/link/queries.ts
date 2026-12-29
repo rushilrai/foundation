@@ -32,7 +32,7 @@ export type ExistingLink = { linkId: Id<'links'>; tags: Array<string> }
 
 // The user's link at this (normalised) URL, if they saved it already.
 export const getExistingInternal = internalQuery({
-  args: { userId: v.string(), url: v.string() },
+  args: { userId: v.id('users'), url: v.string() },
   handler: async (ctx, args): Promise<ExistingLink | null> => {
     const link = await getByUrl(ctx, args.userId, args.url)
 
@@ -50,7 +50,7 @@ const MAX_TAG_EXAMPLES = 3
 // The user's tags, most used first, with example titles so a model can
 // learn what the user means by each one.
 export const tagStatsInternal = internalQuery({
-  args: { userId: v.string() },
+  args: { userId: v.id('users') },
   handler: async (ctx, args): Promise<Array<TagStat>> => {
     const stats = new Map<string, TagStat>()
 
@@ -82,7 +82,7 @@ export type AskEntry = {
 
 // Just the fields the ask prompt uses, newest first.
 export const askEntriesInternal = internalQuery({
-  args: { userId: v.string() },
+  args: { userId: v.id('users') },
   handler: async (ctx, args): Promise<Array<AskEntry>> =>
     (await getUserLinks(ctx, args.userId)).map((link) => ({
       _id: link._id,
