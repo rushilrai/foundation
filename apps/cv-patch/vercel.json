@@ -1,5 +1,6 @@
 {
   "outputDirectory": ".vercel/output",
+  "buildCommand": "npx convex deploy --cmd 'turbo run build'",
   "git": {
     "deploymentEnabled": {
       "main": true,

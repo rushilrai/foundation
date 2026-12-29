@@ -1,5 +1,4 @@
 import { createRouter } from '@tanstack/react-router'
-import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query'
 
 import { createConvexClient } from '@/lib/convex/client'
 import { ErrorScreen } from '@/screens/error'
@@ -9,7 +8,7 @@ import { routeTree } from './routeTree.gen'
 export function getRouter() {
   const { convexQueryClient, queryClient } = createConvexClient()
 
-  const router = createRouter({
+  return createRouter({
     routeTree,
     defaultPreload: 'intent',
     context: { queryClient, convexQueryClient },
@@ -17,8 +16,4 @@ export function getRouter() {
     defaultNotFoundComponent: NotFoundScreen,
     defaultErrorComponent: ErrorScreen,
   })
-
-  setupRouterSsrQueryIntegration({ router, queryClient })
-
-  return router
 }
