@@ -1,3 +1,9 @@
 {
-  "outputDirectory": ".vercel/output"
+  "outputDirectory": ".vercel/output",
+  "git": {
+    "deploymentEnabled": {
+      "main": true,
+      "**": false
+    }
+  }
 }

@@ -47,7 +47,7 @@ const MIN_SAVED_AT_MS = 1e11
 // latest queued one, or now.
 const nextImportSlot = async (
   ctx: MutationCtx,
-  userId: string,
+  userId: Id<'users'>,
   now: number,
 ): Promise<number> => {
   const latest = await ctx.db
@@ -372,7 +372,7 @@ const MAX_REENRICH_BATCH = 500
 // `bunx convex run modules/link/mutations:reenrichInternal`, see AGENTS.md.
 export const reenrichInternal = internalMutation({
   args: {
-    userId: v.string(),
+    userId: v.id('users'),
     domains: v.optional(v.array(v.string())),
     dryRun: v.optional(v.boolean()),
   },
