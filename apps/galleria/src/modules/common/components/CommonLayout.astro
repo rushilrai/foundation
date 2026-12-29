@@ -6,11 +6,9 @@ import '../../../index.css'
 import Footer from './Footer.astro'
 import Sam from './Sam.astro'
 import Sheet from './Sheet.astro'
-
-console.log('galleria running')
 ---
 
-<html data-theme="rr-theme" lang="en" class="scroll-smooth">
+<html data-theme="rr-theme" lang="en">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -18,11 +16,10 @@ console.log('galleria running')
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
 
-    <!-- Theme -->
-    <meta name="theme-color" content="#f8f7f3" />
+    {/* --color-base-100 as hex, so the browser bar blends into the page */}
+    <meta name="theme-color" content="#efece7" />
     <meta name="color-scheme" content="light" />
 
-    <!-- Standard Favicons -->
     <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico" />
     <link
       rel="icon"
@@ -37,35 +34,23 @@ console.log('galleria running')
       href="/favicon/favicon-16x16.png"
     />
 
-    <!-- Apple Touch Icons (iOS/Safari) -->
     <link
       rel="apple-touch-icon"
       sizes="180x180"
       href="/favicon/apple-touch-icon.png"
     />
 
-    <!-- Android/Chrome Icons -->
     <link
       rel="icon"
       type="image/png"
       sizes="192x192"
       href="/favicon/android-chrome-192x192.png"
     />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="512x512"
-      href="/favicon/android-chrome-512x512.png"
-    />
 
-    <!-- Primary Meta Tags -->
     <title>RR</title>
-    <meta name="title" content="RR" />
     <meta name="description" content="Rushil Rai's personal website" />
-    <meta name="keywords" content="rushil, rushil rai, rushilrai, gubboi" />
     <meta name="author" content="Rushil Rai" />
 
-    <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://www.rushilrai.me" />
     <meta property="og:title" content="RR" />
@@ -77,22 +62,9 @@ console.log('galleria running')
     <meta property="og:site_name" content="RR" />
     <meta property="og:locale" content="en_IN" />
 
-    <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://www.rushilrai.me" />
-    <meta name="twitter:title" content="RR" />
-    <meta name="twitter:description" content="Rushil Rai's personal website" />
-    <meta
-      name="twitter:image"
-      content="https://www.rushilrai.me/og-image.png"
-    />
-    <meta name="twitter:image:alt" content="Rushil Rai" />
     <meta name="twitter:creator" content="@RaiRushil" />
     <meta name="twitter:site" content="@RaiRushil" />
-
-    <!-- Additional Meta Tags -->
-    <meta name="robots" content="index, follow" />
-    <meta name="googlebot" content="index, follow" />
 
     <noscript>
       <div class="fixed inset-0 z-50 flex items-center justify-center bg-base-100">
@@ -101,7 +73,11 @@ console.log('galleria running')
     </noscript>
   </head>
 
-  <body class="flex min-h-screen w-full flex-col items-center bg-base-100 px-(--sheet-inset-x) pt-(--sheet-inset-top) pb-(--sheet-inset-bottom)">
+  {/* iOS Safari only applies :active when there is a touch listener */}
+  <body
+    ontouchstart=""
+    class="flex min-h-screen w-full flex-col items-center bg-base-100 px-(--sheet-inset-x) pt-(--sheet-inset-top) pb-(--sheet-inset-bottom)"
+  >
     <slot />
 
     <Footer />

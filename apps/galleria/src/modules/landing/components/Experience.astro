@@ -34,7 +34,7 @@ const EXPERIENCE_ITEMS = [
 
 <section
   id="experience"
-  class="flex h-full w-full max-w-5xl flex-col items-start gap-4 p-4"
+  class="flex w-full max-w-5xl flex-col items-start gap-4 p-4"
 >
   <div class="flex w-full flex-col gap-4 sm:flex-row">
     <div class="flex w-full flex-col gap-1">
@@ -45,26 +45,17 @@ const EXPERIENCE_ITEMS = [
         alt="underline for the heading"
         width={180}
         height={20}
-        densities={[1, 2]}
       />
     </div>
 
-    <div class="flex flex-col items-start gap-2 sm:items-end">
-      <p class="max-w-sm text-left font-body text-lg sm:text-right">
-        A summary of Rushil Rai's journey over the years.
-      </p>
-    </div>
+    <p class="max-w-sm text-left font-body text-lg sm:text-right">
+      A summary of Rushil Rai's journey over the years.
+    </p>
   </div>
 
   <ul class="mt-4 w-full">
-    {EXPERIENCE_ITEMS.map((item, index) => (
-      <ExperienceItem
-        key={index}
-        title={item.title}
-        org={item.org}
-        term={item.term}
-        uri={item.uri}
-      />
+    {EXPERIENCE_ITEMS.map((item) => (
+      <ExperienceItem {...item} />
     ))}
   </ul>
 </section>
