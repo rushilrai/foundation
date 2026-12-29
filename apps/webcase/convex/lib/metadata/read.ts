@@ -3,11 +3,11 @@
 // Reads a link. Its site rule (sites/), when one matches, is consulted
 // first: a share link is followed to what it shares (rewrite), the site's
 // own endpoint is called (resolve), what the page gave is fixed
-// (cleanPage, cleanTitle, isGenericDescription) and gaps are filled from
-// the URL and its redirects (fromUrl). A link no rule matches is the base
-// workflow: the generic page fetch alone. Never worse than the base: a
-// rule's hook that fails, times out or says nothing leaves the page's
-// result exactly as it was.
+// (cleanPage, cleanTitle) and gaps are filled from the URL and its
+// redirects (fromUrl). A link no rule matches is the base workflow: the
+// generic page fetch alone. Never worse than the base: a rule's hook that
+// fails, times out or says nothing leaves the page's result exactly as it
+// was.
 import {
   MAX_DESCRIPTION_LENGTH,
   MAX_TITLE_LENGTH,
@@ -102,37 +102,22 @@ const cleanedPage = (
   site: SiteMatch | null,
   metadata: PageMetadata,
 ): PageMetadata | null => {
-  const { cleanPage, cleanTitle, isGenericDescription } = site ?? {}
   if (!site) {
     return metadata
   }
+  const { cleanPage, cleanTitle } = site
 
   const cleaned = cleanPage
     ? safely(site, 'cleanPage', () => cleanPage(metadata), metadata)
     : metadata
-  if (!cleaned) {
-    return null
-  }
-  const { title, description } = cleaned
+  const title = cleaned?.title
 
-  return {
-    ...cleaned,
-    title:
-      title && cleanTitle
-        ? safely(site, 'cleanTitle', () => cleanTitle(title), title)
-        : title,
-    description:
-      description &&
-      isGenericDescription &&
-      safely(
-        site,
-        'isGenericDescription',
-        () => isGenericDescription(description),
-        false,
-      )
-        ? undefined
-        : description,
-  }
+  return cleaned && title && cleanTitle
+    ? {
+        ...cleaned,
+        title: safely(site, 'cleanTitle', () => cleanTitle(title), title),
+      }
+    : cleaned
 }
 
 const hasContent = (metadata: PageMetadata): boolean =>

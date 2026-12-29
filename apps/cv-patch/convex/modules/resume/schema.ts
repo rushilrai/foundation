@@ -3,11 +3,12 @@ import { v } from 'convex/values'
 
 import { nullableResumeDataValidator } from '../common/resumeData'
 
-export const resumeFields = {
+export const resumeTable = defineTable({
   userId: v.id('users'),
   title: v.string(),
   fileId: v.id('_storage'),
   pdfFileId: v.nullable(v.id('_storage')),
+  pdfFailed: v.optional(v.boolean()),
   fileName: v.string(),
   fileSize: v.number(),
   templateId: v.string(),
@@ -22,9 +23,4 @@ export const resumeFields = {
   deleted: v.boolean(),
   createdAt: v.number(),
   updatedAt: v.number(),
-}
-
-export const resumeTable = defineTable(resumeFields)
-  .index('by_userId', ['userId'])
-  .index('by_userId_deleted', ['userId', 'deleted'])
-  .index('by_fileId', ['fileId'])
+}).index('by_userId_deleted', ['userId', 'deleted'])

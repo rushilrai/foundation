@@ -43,7 +43,6 @@ export const googleMaps: Site = {
     if (isMapsShortLink(url)) {
       return {
         domain: 'google.com',
-        provides: { description: true, image: false },
         cleanTitle,
         fromUrl: fromQuery,
       }
@@ -55,14 +54,12 @@ export const googleMaps: Site = {
     if (mapsPlaceName(url)) {
       return {
         domain,
-        provides: { description: false, image: false },
         cleanTitle,
       }
     }
     if (mapsQuery(url)) {
       return {
         domain,
-        provides: { description: true, image: false },
         cleanTitle,
         fromUrl: fromQuery,
       }

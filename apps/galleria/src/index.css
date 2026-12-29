@@ -35,6 +35,22 @@
 @theme {
   --font-heading: 'Merriweather Variable', serif;
   --font-body: 'Outfit Variable', sans-serif;
+
+  --animate-fade-in: fade-in 1s ease-out backwards;
+  --animate-fade-up: fade-up 1s ease-out backwards;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+  }
 }
 
 /* Drafting sheet: the frame that bounds the whole page. The insets grow by
@@ -61,11 +77,6 @@
     var(--color-base-content) 24%,
     transparent
   );
-  --sheet-rule-hair: color-mix(
-    in oklch,
-    var(--color-base-content) 12%,
-    transparent
-  );
 }
 
 .sheet-mark {
@@ -74,8 +85,8 @@
 }
 
 ::selection {
-  background-color: oklch(27% 0.006 286.033);
-  color: oklch(92% 0.004 286.32);
+  background-color: var(--color-base-content);
+  color: var(--color-primary-content);
 }
 
 html {

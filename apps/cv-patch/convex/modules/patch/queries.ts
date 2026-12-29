@@ -1,15 +1,9 @@
-import { getAuthUserId } from '@convex-dev/auth/server'
 import { v } from 'convex/values'
 
 import type { Doc } from '../../_generated/dataModel'
 import { internalQuery, query } from '../../_generated/server'
 import { getByIdWithAuth as getResumeByIdWithAuth } from '../resume/helpers'
-import {
-  getById,
-  getByIdWithAuth,
-  getPatchesForResume,
-  getUserPatches,
-} from './helpers'
+import { getById, getByIdWithAuth, getPatchesForResume } from './helpers'
 
 export const listForResume = query({
   args: { resumeId: v.id('resumes') },
@@ -24,22 +18,6 @@ export const listForResume = query({
     }
 
     const patches = await getPatchesForResume(ctx, args.resumeId)
-
-    return { patches }
-  },
-})
-
-export const list = query({
-  args: {},
-  handler: async (
-    ctx,
-  ): Promise<{ patches: Array<Doc<'patches'>> } | { error: string }> => {
-    const userId = await getAuthUserId(ctx)
-    if (!userId) {
-      return { error: 'UNAUTHORIZED' }
-    }
-
-    const patches = await getUserPatches(ctx, userId)
 
     return { patches }
   },

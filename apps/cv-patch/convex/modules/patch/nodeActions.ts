@@ -25,6 +25,8 @@ const percent = (ratio: number): string => `${Math.round(ratio * 100)}%`
 const BULLET_RANGE = `${percent(BULLET_MIN_RATIO)}-${percent(BULLET_MAX_RATIO)}`
 const EDITABLE_RANGE = `${percent(EDITABLE_MIN_RATIO)}-${percent(EDITABLE_MAX_RATIO)}`
 
+const MAX_VALIDATION_RETRY_ATTEMPTS = 3
+
 const patchOutputSchema = z.object({
   data: ResumeDataSchema,
   changes: z.array(z.string()),
@@ -187,7 +189,7 @@ ${validationIssues.join('\n')}`
         })
 
         data = retryOutput.data
-        changes = mergeChanges(changes, retryOutput.changes)
+        changes = [...new Set([...changes, ...retryOutput.changes])]
         validationIssues = validatePatchedData(data, resume.data)
       }
 
@@ -197,12 +199,10 @@ ${validationIssues.join('\n')}`
         )
       }
 
-      const templateBuffer = getTemplateBuffer()
-      const docxBytes = renderResumeTemplate(templateBuffer, data)
-      const docxBuffer = toArrayBuffer(docxBytes)
+      const docx = renderResumeTemplate(decodeBase64Template(), data)
 
       const patchedFileId = await ctx.storage.store(
-        new Blob([docxBuffer], {
+        new Blob([docx], {
           type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
         }),
       )
@@ -248,32 +248,6 @@ ${validationIssues.join('\n')}`
   },
 })
 
-let cachedTemplate: Uint8Array | null = null
-const MAX_VALIDATION_RETRY_ATTEMPTS = 3
-
-function getTemplateBuffer(): Uint8Array {
-  if (cachedTemplate) {
-    return cachedTemplate
-  }
-
-  cachedTemplate = decodeBase64Template()
-  return cachedTemplate
-}
-
-function mergeChanges(
-  primary?: Array<string>,
-  secondary?: Array<string>,
-): Array<string> {
-  const merged = new Set<string>()
-  for (const change of primary ?? []) {
-    merged.add(change)
-  }
-  for (const change of secondary ?? []) {
-    merged.add(change)
-  }
-  return Array.from(merged)
-}
-
 export const convertPatchToPdf = internalAction({
   args: { patchId: v.id('patches') },
   handler: async (ctx, args): Promise<void> => {
@@ -309,12 +283,11 @@ export const convertPatchToPdf = internalAction({
       })
     } catch (error) {
       console.error('[convertPatchToPdf] Error (non-fatal)', error)
+
+      await ctx.runMutation(internal.modules.patch.mutations.updatePdfFileId, {
+        patchId: args.patchId,
+        pdfFileId: null,
+      })
     }
   },
 })
-
-function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
-  const buffer = new ArrayBuffer(bytes.byteLength)
-  new Uint8Array(buffer).set(bytes)
-  return buffer
-}

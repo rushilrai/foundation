@@ -1,6 +1,5 @@
 import { Link } from '@tanstack/react-router'
 
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -10,13 +9,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import type { Patch } from '@/modules/patch/schema'
-
-const statusVariantMap = {
-  processing: 'processing',
-  generating: 'generating',
-  ready: 'success',
-  error: 'error',
-} as const
+import { PatchStatusBadge } from './PatchStatusBadge'
 
 type PatchCardProps = {
   patch: Patch
@@ -28,14 +21,7 @@ export const PatchCard = ({ patch }: PatchCardProps) => {
       <CardContent className="space-y-3 p-4">
         <div className="flex items-center justify-between">
           <CardTitle className="truncate text-base">{patch.title}</CardTitle>
-          <Badge
-            variant={
-              statusVariantMap[patch.status as keyof typeof statusVariantMap] ??
-              'secondary'
-            }
-          >
-            {patch.status}
-          </Badge>
+          <PatchStatusBadge status={patch.status} />
         </div>
 
         <CardDescription className="line-clamp-2">

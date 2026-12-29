@@ -1,19 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import {
-  create as createPatch,
-  remove as removePatch,
-} from '../../convex/modules/patch/mutations'
+import { create as createPatch } from '../../convex/modules/patch/mutations'
 import {
   get as getPatch,
   listForResume,
-  list as listPatches,
 } from '../../convex/modules/patch/queries'
 import {
   create as createResume,
   generateUploadUrl,
-  remove as removeResume,
-  update as updateResume,
   updateData as updateResumeData,
 } from '../../convex/modules/resume/mutations'
 import {
@@ -81,12 +75,9 @@ describe.each([
 
 // The context has no way to write, so a call that passed the check would throw.
 describe.each([
-  ['resume.update', updateResume, { resumeId: 'resume', title: 'New' }],
   ['resume.updateData', updateResumeData, { resumeId: 'resume' }],
-  ['resume.remove', removeResume, { resumeId: 'resume' }],
   ['patch.listForResume', listForResume, { resumeId: 'resume' }],
   ['patch.create', createPatch, { resumeId: 'resume' }],
-  ['patch.remove', removePatch, { patchId: 'patch' }],
 ])('%s', (_name, fn, args) => {
   it.each([
     ['another user', 'otherSession', 'FORBIDDEN'],
@@ -100,7 +91,6 @@ describe.each([
   ['resume.list', listResumes],
   ['resume.create', createResume],
   ['resume.generateUploadUrl', generateUploadUrl],
-  ['patch.list', listPatches],
 ])('%s', (_name, fn) => {
   it('refuses a signed-out caller', async () => {
     expect((await run(fn, {}, null)).result).toEqual({ error: 'UNAUTHORIZED' })

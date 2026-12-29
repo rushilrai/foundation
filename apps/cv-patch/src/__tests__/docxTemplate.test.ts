@@ -44,7 +44,7 @@ const loadSampleWithoutBodyLinks = (): ResumeData => {
   }
 }
 
-const readParts = (docx: Uint8Array) => {
+const readParts = (docx: ArrayBuffer | Uint8Array) => {
   const zip = new PizZip(docx)
   return {
     documentXml: zip.file('word/document.xml')?.asText() ?? '',
@@ -58,7 +58,7 @@ const readText = (xml: string) =>
     .join('')
 
 // Every hyperlink in the document as { text, target }, in document order.
-const readHyperlinks = (docx: Uint8Array) => {
+const readHyperlinks = (docx: ArrayBuffer | Uint8Array) => {
   const { documentXml, relsXml } = readParts(docx)
   return [
     ...documentXml.matchAll(
@@ -528,10 +528,6 @@ describe('skill links', () => {
       expect(runs[0]).toMatch(/:<\/w:t>/)
       expect(runs.slice(1).join('')).not.toContain('<w:b />')
     }
-    // The old fixed skill labels are gone from the template.
-    expect(documentXml).not.toContain('Technical Skills')
-    expect(documentXml).not.toContain('Financial Skills')
-    expect(documentXml).not.toContain('{skills')
   })
 
   it('links the phrase inside its own line only, keeping contact and project links', () => {

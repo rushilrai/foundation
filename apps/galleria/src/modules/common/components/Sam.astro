@@ -8,17 +8,17 @@ import samPhoto from '../../../assets/images/common/sam.jpeg'
 <div
   id="dog-container"
   class="pointer-events-none fixed right-(--sheet-inset-x) bottom-[calc(var(--sheet-inset-bottom)+var(--sheet-floor))] left-(--sheet-inset-x) z-100 h-20 overflow-hidden"
-  aria-hidden="true"
 >
-  <div
+  <button
+    type="button"
     id="dog-wrapper"
+    aria-label="Sam the dog"
     class="pointer-events-auto absolute bottom-0 cursor-pointer"
-    role="button"
-    tabindex="0"
     style="left: 0px;"
   >
-    <div
+    <span
       id="dog-sprite"
+      class="block"
       style={`
         width: 96px;
         height: 60px;
@@ -29,10 +29,14 @@ import samPhoto from '../../../assets/images/common/sam.jpeg'
         filter: brightness(0);
         image-rendering: pixelated;
       `}
-    ></div>
-  </div>
+    ></span>
+  </button>
 
-  <div id="dog-ball" class="pointer-events-none absolute bottom-0">
+  <div
+    id="dog-ball"
+    aria-hidden="true"
+    class="pointer-events-none absolute bottom-0"
+  >
     <svg viewBox="0 0 12 12" width="12" height="12" class="text-base-content">
       <circle cx="6" cy="6" r="6" fill="currentColor"></circle>
     </svg>
@@ -64,118 +68,81 @@ import samPhoto from '../../../assets/images/common/sam.jpeg'
 </dialog>
 
 <script>
-  import { animate, hover } from '../utils/motion'
+  import { animate, hover } from 'motion'
 
   type Anim = 'walk' | 'sit' | 'run' | 'sleep'
 
   const dogContainer = document.getElementById(
     'dog-container',
   ) as HTMLDivElement
-  const dogWrapper = document.getElementById('dog-wrapper') as HTMLDivElement
-  const dogSprite = document.getElementById('dog-sprite') as HTMLDivElement
+  const dogWrapper = document.getElementById('dog-wrapper') as HTMLButtonElement
+  const dogSprite = document.getElementById('dog-sprite') as HTMLSpanElement
   const ball = document.getElementById('dog-ball') as HTMLDivElement
+  const ballSvg = ball.querySelector('svg') as SVGSVGElement
   const modal = document.getElementById('dog-modal') as HTMLDialogElement
 
   const SCALE = 1.5
-  const CELL = 64 * SCALE
+  const DOG_WIDTH = 64 * SCALE
 
-  const ROWS: Record<Anim, number> = {
-    walk: 200 * SCALE, // Row 4: y=212-239, bottom-aligned
-    sit: 56 * SCALE, // Row 1: y=69-95, bottom-aligned
-    run: 152 * SCALE, // Row 3: y=160-191, bottom-aligned
-    sleep: 296 * SCALE, // Row 6: y=321-335, bottom-aligned
+  // Rows are bottom-aligned; rate is ms per frame
+  const SPRITES: Record<Anim, { y: number; frames: number; rate: number }> = {
+    walk: { y: 200 * SCALE, frames: 8, rate: 150 },
+    sit: { y: 56 * SCALE, frames: 6, rate: 120 },
+    run: { y: 152 * SCALE, frames: 8, rate: 100 },
+    sleep: { y: 296 * SCALE, frames: 4, rate: 300 },
   }
 
-  const FRAME_COUNTS: Record<Anim, number> = {
-    walk: 8,
-    sit: 6,
-    run: 8,
-    sleep: 4,
-  }
+  const BALL_OFFSET = 40
+  const RUN_DURATION = 8
+  const WALK_DURATION = 18
+  const TRAVERSALS_BEFORE_SLEEP = 2
+  const SLEEP_SECONDS = 10
 
   let isHovered = false
   let isSleeping = false
-  let currentFrame = 0
   let movingRight = true
   let traversalCount = 0
-  let frameInterval: ReturnType<typeof setInterval> | null = null
-  let moveAnimation: ReturnType<typeof animate> | null = null
-  let ballAnimation: ReturnType<typeof animate> | null = null
-  let sleepTimeout: ReturnType<typeof setTimeout> | null = null
-  let ballBounce: ReturnType<typeof animate> | null = null
-
-  const DOG_WIDTH = 96
+  let frameInterval: ReturnType<typeof setInterval> | undefined
+  let moveAnimation: ReturnType<typeof animate> | undefined
+  let ballAnimation: ReturnType<typeof animate> | undefined
+  let ballBounce: ReturnType<typeof animate> | undefined
 
   // The dog lives inside the sheet frame, so all positions are relative to it.
   const sheetWidth = () => dogContainer.clientWidth
   const dogLeft = () => dogWrapper.offsetLeft
-  const BALL_OFFSET = 40
-  const RUN_DURATION = 8
-  const WALK_DURATION = 18
-  const RUN_FRAME_RATE = 100
-  const WALK_FRAME_RATE = 150
-  const SLEEP_FRAME_RATE = 300
-  const TRAVERSALS_BEFORE_SLEEP = 2
-  const SLEEP_SECONDS = 10
 
-  function showSpriteFrame(anim: Anim, frame: number) {
-    const x = -(frame * CELL)
-    const y = -ROWS[anim]
-    dogSprite.style.backgroundPosition = `${x}px ${y}px`
+  function showFrame(anim: Anim, frame: number) {
+    dogSprite.style.backgroundPosition = `${-frame * DOG_WIDTH}px ${-SPRITES[anim].y}px`
   }
 
-  function startFrameCycling(anim: Anim, rate: number) {
-    stopFrameCycling()
-    currentFrame = 0
-    showSpriteFrame(anim, 0)
+  // Starting another animation cancels the current one, onDone included.
+  function play(
+    anim: Anim,
+    {
+      once = false,
+      reverse = false,
+      onDone,
+    }: { once?: boolean; reverse?: boolean; onDone?: () => void } = {},
+  ) {
+    const { frames, rate } = SPRITES[anim]
+    const show = (step: number) =>
+      showFrame(anim, reverse ? frames - 1 - step : step)
+    let step = 0
+
+    clearInterval(frameInterval)
+    show(step)
 
     frameInterval = setInterval(() => {
-      currentFrame = (currentFrame + 1) % FRAME_COUNTS[anim]
-      showSpriteFrame(anim, currentFrame)
+      step++
+
+      if (once && step === frames) {
+        clearInterval(frameInterval)
+        onDone?.()
+        return
+      }
+
+      show(step % frames)
     }, rate)
-  }
-
-  function stopFrameCycling() {
-    if (frameInterval) {
-      clearInterval(frameInterval)
-      frameInterval = null
-    }
-  }
-
-  function playSitAnimation() {
-    stopFrameCycling()
-    let frame = 0
-    showSpriteFrame('sit', 0)
-
-    frameInterval = setInterval(() => {
-      frame++
-
-      if (frame >= FRAME_COUNTS.sit) {
-        stopFrameCycling()
-        showSpriteFrame('sit', FRAME_COUNTS.sit - 1)
-        return
-      }
-
-      showSpriteFrame('sit', frame)
-    }, 120)
-  }
-
-  function playStandAnimation(onDone: () => void) {
-    stopFrameCycling()
-    let frame = FRAME_COUNTS.sit - 1
-    showSpriteFrame('sit', frame)
-
-    frameInterval = setInterval(() => {
-      frame--
-
-      if (frame < 0) {
-        stopFrameCycling()
-        onDone()
-        return
-      }
-
-      showSpriteFrame('sit', frame)
-    }, 120)
   }
 
   function startMoving(fromCurrentPosition = false) {
@@ -198,18 +165,16 @@ import samPhoto from '../../../assets/images/common/sam.jpeg'
       ? startX + DOG_WIDTH + BALL_OFFSET
       : startX - BALL_OFFSET
 
-    // Flip when moving right
     dogSprite.style.transform = movingRight ? 'scaleX(-1)' : 'scaleX(1)'
 
     const anim = movingRight ? 'run' : 'walk'
-    const rate = movingRight ? RUN_FRAME_RATE : WALK_FRAME_RATE
     const fullSpeed = vw / (movingRight ? RUN_DURATION : WALK_DURATION)
 
     const distance = Math.abs(endX - startX)
     const duration = distance / fullSpeed
 
-    startFrameCycling(anim, rate)
-    startBallBounce(movingRight ? 'run' : 'walk')
+    play(anim)
+    startBallBounce(anim)
 
     moveAnimation = animate(
       dogWrapper,
@@ -238,36 +203,28 @@ import samPhoto from '../../../assets/images/common/sam.jpeg'
   }
 
   function stopMoving() {
-    if (moveAnimation) {
-      moveAnimation.stop()
-      moveAnimation = null
-    }
-
-    if (ballAnimation) {
-      ballAnimation.stop()
-      ballAnimation = null
-    }
+    moveAnimation?.stop()
+    ballAnimation?.stop()
   }
 
   function startSleeping() {
     isSleeping = true
     stopMoving()
 
-    stopBallBounce()
+    ballBounce?.stop()
     ball.style.transition = 'opacity 0.5s'
     ball.style.opacity = '0'
 
-    // Face the center
     const vw = sheetWidth()
     const centerX = vw / 2 - DOG_WIDTH / 2
     const currentLeft = dogLeft()
     const goingRight = centerX > currentLeft
     dogSprite.style.transform = goingRight ? 'scaleX(-1)' : 'scaleX(1)'
 
-    startFrameCycling('walk', WALK_FRAME_RATE)
+    play('walk')
 
     const distance = Math.abs(centerX - currentLeft)
-    const walkSpeed = sheetWidth() / WALK_DURATION // px per second
+    const walkSpeed = vw / WALK_DURATION // px per second
     const walkToCenterDuration = distance / walkSpeed
 
     moveAnimation = animate(
@@ -280,104 +237,50 @@ import samPhoto from '../../../assets/images/common/sam.jpeg'
     )
 
     moveAnimation.then(() => {
-      moveAnimation = null
-
-      playSitAnimation()
-
-      setTimeout(() => {
-        stopFrameCycling()
-        startFrameCycling('sleep', SLEEP_FRAME_RATE)
-
-        sleepTimeout = setTimeout(() => {
-          wakeUp()
-        }, SLEEP_SECONDS * 1000)
-      }, FRAME_COUNTS.sit * 120)
+      play('sit', {
+        once: true,
+        onDone: () => {
+          play('sleep')
+          setTimeout(wakeUp, SLEEP_SECONDS * 1000)
+        },
+      })
     })
   }
 
   function wakeUp() {
-    stopFrameCycling()
-    if (sleepTimeout) {
-      clearTimeout(sleepTimeout)
-      sleepTimeout = null
-    }
+    play('sit', { once: true, reverse: true, onDone: walkOff })
+  }
 
-    playStandAnimation(() => {
-      dogSprite.style.transform = 'scaleX(1)'
-      startFrameCycling('walk', WALK_FRAME_RATE)
+  function walkOff() {
+    dogSprite.style.transform = 'scaleX(1)'
+    play('walk')
 
-      const currentLeft = dogLeft()
-      const walkSpeed = sheetWidth() / WALK_DURATION
-      const walkOffDuration = (currentLeft + DOG_WIDTH) / walkSpeed
+    const currentLeft = dogLeft()
+    const walkSpeed = sheetWidth() / WALK_DURATION
+    const walkOffDuration = (currentLeft + DOG_WIDTH) / walkSpeed
 
-      moveAnimation = animate(
-        dogWrapper,
-        { left: `${-DOG_WIDTH}px` },
-        {
-          duration: walkOffDuration,
-          ease: 'linear',
-        },
-      )
+    moveAnimation = animate(
+      dogWrapper,
+      { left: `${-DOG_WIDTH}px` },
+      {
+        duration: walkOffDuration,
+        ease: 'linear',
+      },
+    )
 
-      moveAnimation.then(() => {
-        moveAnimation = null
-        stopFrameCycling()
+    moveAnimation.then(() => {
+      ball.style.opacity = '1'
 
-        ball.style.opacity = '1'
+      isSleeping = false
+      traversalCount = 0
+      movingRight = true
 
-        isSleeping = false
-        traversalCount = 0
-        movingRight = true
-
-        startMoving()
-      })
+      startMoving()
     })
   }
 
-  hover(dogWrapper, () => {
-    if (isSleeping) return
-
-    isHovered = true
-    stopMoving()
-    stopBallBounce()
-    playSitAnimation()
-
-    return () => {
-      if (isSleeping) return
-
-      isHovered = false
-      playStandAnimation(() => {
-        startMoving(true)
-      })
-    }
-  })
-
-  dogWrapper.addEventListener('click', () => {
-    modal.showModal()
-  })
-
-  dogWrapper.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault()
-      modal.showModal()
-    }
-  })
-
-  let lastWidth = sheetWidth()
-  window.addEventListener('resize', () => {
-    if (sheetWidth() === lastWidth) return
-    lastWidth = sheetWidth()
-
-    if (!isHovered && !isSleeping) {
-      stopMoving()
-      startMoving()
-    }
-  })
-
-  const ballSvg = ball.querySelector('svg') as SVGSVGElement
-
   function startBallBounce(speed: 'run' | 'walk') {
-    if (ballBounce) ballBounce.stop()
+    ballBounce?.stop()
     ballBounce = animate(
       ballSvg,
       { y: [0, -14, 0] },
@@ -389,12 +292,44 @@ import samPhoto from '../../../assets/images/common/sam.jpeg'
     )
   }
 
-  function stopBallBounce() {
-    if (ballBounce) {
-      ballBounce.stop()
-      ballBounce = null
-    }
-  }
+  dogWrapper.addEventListener('click', () => {
+    modal.showModal()
+  })
 
-  startMoving()
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    dogWrapper.style.left = `calc(50% - ${DOG_WIDTH / 2}px)`
+    ball.style.opacity = '0'
+    showFrame('sleep', 0)
+  } else {
+    hover(dogWrapper, () => {
+      if (isSleeping) return
+
+      isHovered = true
+      stopMoving()
+      ballBounce?.stop()
+      play('sit', { once: true })
+
+      return () => {
+        isHovered = false
+        play('sit', {
+          once: true,
+          reverse: true,
+          onDone: () => startMoving(true),
+        })
+      }
+    })
+
+    let lastWidth = sheetWidth()
+    window.addEventListener('resize', () => {
+      if (sheetWidth() === lastWidth) return
+      lastWidth = sheetWidth()
+
+      if (!isHovered && !isSleeping) {
+        stopMoving()
+        startMoving(true)
+      }
+    })
+
+    startMoving()
+  }
 </script>

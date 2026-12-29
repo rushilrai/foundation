@@ -30,7 +30,6 @@ export const googleShare: Site = {
     hostOf(url) === 'g.co' && SHARE_PATH.test(url.pathname)
       ? {
           domain: 'google.com',
-          provides: { description: false, image: false },
           cleanTitle,
           fromUrl: (redirects, read) => {
             if (read.title) {

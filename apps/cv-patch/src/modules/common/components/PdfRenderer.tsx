@@ -1,15 +1,10 @@
 type PdfRendererProps = {
   pdfUrl: string | null
-  pdfReady: boolean
-  errorMessage?: string
+  isConverting: boolean
 }
 
-export const PdfRenderer = ({
-  pdfUrl,
-  pdfReady,
-  errorMessage = 'Unable to load preview',
-}: PdfRendererProps) => {
-  if (!pdfReady) {
+export const PdfRenderer = ({ pdfUrl, isConverting }: PdfRendererProps) => {
+  if (isConverting) {
     return (
       <div className="flex h-140 w-full items-center justify-center rounded-lg border-2 border-accent bg-muted">
         <div className="flex items-center gap-2">
@@ -24,8 +19,10 @@ export const PdfRenderer = ({
 
   if (!pdfUrl) {
     return (
-      <div className="flex h-140 w-full items-center justify-center rounded-lg bg-muted">
-        <p className="text-sm text-muted-foreground">{errorMessage}</p>
+      <div className="flex h-140 w-full items-center justify-center rounded-lg bg-muted p-4 text-center">
+        <p className="text-sm text-muted-foreground">
+          The PDF could not be made. You can still download the DOCX.
+        </p>
       </div>
     )
   }

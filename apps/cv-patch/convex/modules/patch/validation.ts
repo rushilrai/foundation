@@ -292,7 +292,7 @@ export function validatePatchedData(
   return issues
 }
 
-export function validateLengthRange(
+function validateLengthRange(
   issues: Array<string>,
   path: string,
   baseValue: string,

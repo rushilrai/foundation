@@ -1,7 +1,8 @@
 // Stack Overflow and the other Stack Exchange sites refuse Convex's
 // servers (403), so a question's title comes from the Stack Exchange API.
 
-import { decodeEntities } from '../parse'
+import { decodeHTML } from 'entities/decode'
+
 import { asRecord, hostOf, stringField, type Site } from './types'
 
 // Hosts that aren't <name>.stackexchange.com, with the API's `site` value
@@ -47,7 +48,6 @@ export const stackExchange: Site = {
 
     return {
       domain: host.replace(/^www\./, ''),
-      provides: { description: true, image: false },
       resolve: async (getJson) => {
         const body = asRecord(
           await getJson(
@@ -66,7 +66,7 @@ export const stackExchange: Site = {
           : []
         return {
           // The API sends titles HTML-encoded ("&quot;").
-          title: decodeEntities(title),
+          title: decodeHTML(title),
           description: site.name,
           text: tags.length
             ? `Tags: ${tags.slice(0, 10).join(', ')}`

@@ -2,12 +2,12 @@ import { v } from 'convex/values'
 
 // Single source of truth for the ResumeData shape on the Convex side.
 // Must stay in sync with shared/resumeSchema.ts (Zod).
-export const resumeLinkValidator = v.object({
+const resumeLinkValidator = v.object({
   label: v.string(),
   url: v.string(),
 })
 
-export const resumeHeaderValidator = v.object({
+const resumeHeaderValidator = v.object({
   name: v.string(),
   phone: v.string(),
   email: v.string(),

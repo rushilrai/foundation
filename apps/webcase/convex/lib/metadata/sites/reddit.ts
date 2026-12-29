@@ -42,17 +42,19 @@ const cleanTitle = (title: string): string | undefined => {
   return value && value !== 'Reddit' ? value : undefined
 }
 
-// "Explore this post and more…", or the prefixed title again (a share
+// Drops "Explore this post and more…", or the prefixed title again (a share
 // link's page puts "From the <sub> community on Reddit: <title>" there).
-const isGenericDescription = (description: string): boolean =>
-  GENERIC_DESCRIPTION.test(description.trim()) ||
-  TITLE_PREFIX.test(description.trim())
+const cleanPage: SitePage['cleanPage'] = (metadata) => {
+  const description = metadata.description ?? ''
+  return GENERIC_DESCRIPTION.test(description) || TITLE_PREFIX.test(description)
+    ? { ...metadata, description: undefined }
+    : metadata
+}
 
 const page: SitePage = {
   domain: 'reddit.com',
-  provides: { description: false, image: false },
   cleanTitle,
-  isGenericDescription,
+  cleanPage,
 }
 
 export const reddit: Site = {

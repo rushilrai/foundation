@@ -51,18 +51,3 @@ export const getPatchesForResume = async (
 
   return patches
 }
-
-export const getUserPatches = async (
-  ctx: QueryCtx | MutationCtx,
-  userId: Id<'users'>,
-) => {
-  const patches = await ctx.db
-    .query('patches')
-    .withIndex('by_userId_deleted', (q) =>
-      q.eq('userId', userId).eq('deleted', false),
-    )
-    .order('desc')
-    .collect()
-
-  return patches
-}

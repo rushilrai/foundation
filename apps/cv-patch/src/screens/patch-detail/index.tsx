@@ -1,18 +1,11 @@
-import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { DownloadButton } from '@/modules/common/components/DownloadButton'
 import { PdfRenderer } from '@/modules/common/components/PdfRenderer'
+import { PatchStatusBadge } from '@/modules/patch/components/PatchStatusBadge'
 import { usePatch } from '@/modules/patch/queries'
 import type { PatchId } from '@/modules/patch/schema'
 import { DashboardHeader } from '@/screens/dashboard/components/dashboard-header'
-
-const statusVariantMap = {
-  processing: 'processing',
-  generating: 'generating',
-  ready: 'success',
-  error: 'error',
-} as const
 
 export function PatchDetailScreen({ patchId }: { patchId: string }) {
   const patchResult = usePatch(patchId as PatchId)
@@ -58,14 +51,7 @@ export function PatchDetailScreen({ patchId }: { patchId: string }) {
   return (
     <>
       <DashboardHeader title={patch.title}>
-        <Badge
-          variant={
-            statusVariantMap[patch.status as keyof typeof statusVariantMap] ??
-            'secondary'
-          }
-        >
-          {patch.status}
-        </Badge>
+        <PatchStatusBadge status={patch.status} />
 
         <DownloadButton
           variant="outline"
@@ -152,8 +138,7 @@ export function PatchDetailScreen({ patchId }: { patchId: string }) {
             ) : (
               <PdfRenderer
                 pdfUrl={pdfUrl}
-                pdfReady={!!patch.pdfFileId}
-                errorMessage="Document not ready yet..."
+                isConverting={!patch.pdfFileId && !patch.pdfFailed}
               />
             )}
           </div>

@@ -34,7 +34,6 @@ export const youtube: Site = {
 
     return {
       domain: 'youtube.com',
-      provides: { description: true, image: true },
       resolve: async (getJson) => {
         // The canonical watch URL, rebuilt from the id alone, so a time or
         // playlist parameter can't make the lookup fail.

@@ -2,9 +2,10 @@
 // Fixed drafting-sheet frame. The box covers the whole viewport; four mat
 // panels paint the margin in paper colour so scrolling content disappears
 // behind it. The panels bleed a full viewport past every edge because iOS
-// Safari resizes fixed boxes a beat behind its bar animations, and the old
-// spread shadow was clipped to the layout viewport. viewport-fit=cover lets
-// that viewport reach behind the status bar and the floating tab bar.
+// Safari resizes fixed boxes a beat behind its bar animations. They are not one
+// spread box-shadow because that gets clipped to the layout viewport.
+// viewport-fit=cover lets that viewport reach behind the status bar and the
+// floating tab bar.
 const MARKS = [
   'top: 0; right: calc(100% + 3px); width: 8px; height: 1px',
   'left: 0; bottom: calc(100% + 3px); width: 1px; height: 8px',

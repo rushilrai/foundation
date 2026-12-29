@@ -23,9 +23,15 @@ function LibraryRoute() {
   const navigate = useNavigate()
 
   // Each filter change is a history entry, so Back returns to the last one.
+  // resetScroll would also put the tag bar back where it was, away from the
+  // tag just picked.
   const setTag = useCallback(
     (next: string | null) =>
-      void navigate({ to: '/', search: { tag: next ?? undefined } }),
+      void navigate({
+        to: '/',
+        search: { tag: next ?? undefined },
+        resetScroll: false,
+      }),
     [navigate],
   )
 

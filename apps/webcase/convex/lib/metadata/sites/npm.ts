@@ -27,7 +27,6 @@ export const npm: Site = {
 
     return {
       domain: 'npmjs.com',
-      provides: { description: true, image: false },
       resolve: async (getJson) => {
         const body = asRecord(
           await getJson(

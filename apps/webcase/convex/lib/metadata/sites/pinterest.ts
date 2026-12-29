@@ -18,7 +18,6 @@ export const pinterest: Site = {
 
     return {
       domain: host.replace(/^www\./, ''),
-      provides: { description: true, image: true },
       resolve: async (getJson) => {
         const pin = `https://www.pinterest.com/pin/${id}/`
         const body = asRecord(

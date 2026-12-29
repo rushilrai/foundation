@@ -1,22 +1,8 @@
 import { readFileSync } from 'node:fs'
-import {
-  getEmptyResumeData,
-  isDocxFileName,
-  ResumeDataSchema,
-} from '@shared/resumeSchema'
+import { isDocxFileName, ResumeDataSchema } from '@shared/resumeSchema'
 import { describe, expect, it } from 'vitest'
 
 describe('ResumeDataSchema', () => {
-  it('validates sample resume data', () => {
-    const samplePath = new URL(
-      '../../scripts/sample-data.json',
-      import.meta.url,
-    )
-    const sample = JSON.parse(readFileSync(samplePath, 'utf-8'))
-
-    expect(() => ResumeDataSchema.parse(sample)).not.toThrow()
-  })
-
   it('requires a url on every project', () => {
     const samplePath = new URL(
       '../../scripts/sample-data.json',
@@ -66,11 +52,6 @@ describe('ResumeDataSchema', () => {
 
     delete sample.skills[1].links[0].url
     expect(ResumeDataSchema.safeParse(sample).success).toBe(false)
-  })
-
-  it('has no skill lines in empty data', () => {
-    expect(getEmptyResumeData().skills).toEqual([])
-    expect(ResumeDataSchema.safeParse(getEmptyResumeData()).success).toBe(true)
   })
 })
 

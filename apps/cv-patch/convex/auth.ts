@@ -4,7 +4,18 @@ import { setupConvexAuth } from '@convex-dev/auth/server'
 import { components, internal } from './_generated/api'
 import { env } from './_generated/server'
 
-const auth = setupConvexAuth({ component: components.auth })
+const DAY_SECONDS = 24 * 60 * 60
+
+const auth = setupConvexAuth({
+  component: components.auth,
+  // 30 days from the last visit. The library's own default counts them from
+  // sign-in, which would sign out someone who comes back every day.
+  refreshInactivityTimeoutSeconds: 30 * DAY_SECONDS,
+  sessionMaxLifetimeSeconds: 365 * DAY_SECONDS,
+  // The most allowed. Every renewal is a chance for a bad connection to end
+  // the session, and signing out works at once whatever this is.
+  accessTokenTtlSeconds: 60 * 60,
+})
 
 export const { signOut, refreshSession, isAuthenticated } = auth
 
