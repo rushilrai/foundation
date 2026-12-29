@@ -5,13 +5,7 @@ import { nitro } from 'nitro/vite'
 import { defineConfig } from 'vite'
 
 const config = defineConfig({
-  plugins: [
-    tailwindcss(),
-    tanstackStart(),
-    // nitro's plugin breaks module resolution under vitest, and tests don't need the server build
-    ...(process.env.VITEST ? [] : [nitro()]),
-    viteReact(),
-  ],
+  plugins: [tailwindcss(), tanstackStart(), nitro(), viteReact()],
   resolve: { tsconfigPaths: true },
 })
 

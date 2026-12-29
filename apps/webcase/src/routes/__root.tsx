@@ -73,7 +73,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
 
-      <body className="min-h-dvh bg-background text-foreground antialiased">
+      {/* relative: on iOS the sheet and dialog backdrops are absolute, and must cover the whole page, not just its first screen */}
+      <body className="relative min-h-dvh bg-background text-foreground antialiased">
         {children}
 
         <Scripts />

@@ -8,23 +8,26 @@
     "build": "astro build",
     "preview": "astro preview",
     "lint": "oxlint .",
-    "typecheck": "astro check",
+    "typecheck": "astro sync && tsc --noEmit --runExternalCode",
     "format": "prettier --write .",
     "check": "prettier --check ."
   },
+  "engines": {
+    "node": "26.x"
+  },
   "dependencies": {
-    "@fontsource-variable/merriweather": "^5.3.0",
-    "@fontsource-variable/outfit": "^5.3.0",
-    "@lucide/astro": "^1.71.0",
-    "astro": "^7.4.8",
-    "motion": "^14.12.0",
-    "sharp": "^0.35.5"
+    "@fontsource-variable/merriweather": "^6.0.1",
+    "@fontsource-variable/outfit": "^6.0.0",
+    "@lucide/astro": "^1.96.0",
+    "astro": "^7.5.4",
+    "motion": "^15.0.3",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.12",
+    "@astrojs/ts-content-mapper": "^0.2.1",
     "@tailwindcss/vite": "^4.3.5",
-    "daisyui": "^5.7.50",
+    "daisyui": "^5.8.3",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.3"
+    "typescript": "^7.1.2"
   }
 }

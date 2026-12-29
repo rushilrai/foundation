@@ -2,7 +2,7 @@
 
 import { generateText, Output } from 'ai'
 import { v } from 'convex/values'
-import JSZip from 'jszip'
+import PizZip from 'pizzip'
 
 import { internal } from '../../_generated/api'
 import { internalAction } from '../../_generated/server'
@@ -14,6 +14,15 @@ import { dropMissingSkillLinks } from '../../../shared/skillLinks'
 import { textModel } from '../../configs/ai'
 import { convertDocxToPdf } from '../common/cloudconvert'
 import { extractPlainText, parseHyperlinkTargets } from './docxText'
+
+// null when the bytes aren't a zip, which every .docx is.
+const openZip = (bytes: ArrayBuffer): PizZip | null => {
+  try {
+    return new PizZip(bytes)
+  } catch {
+    return null
+  }
+}
 
 export const extractResumeData = internalAction({
   args: { resumeId: v.id('resumes') },
@@ -48,8 +57,7 @@ export const extractResumeData = internalAction({
         return
       }
 
-      const arrayBuffer = await fileBlob.arrayBuffer()
-      const zip = await JSZip.loadAsync(arrayBuffer).catch(() => null)
+      const zip = openZip(await fileBlob.arrayBuffer())
 
       if (!zip) {
         await ctx.runMutation(
@@ -65,7 +73,7 @@ export const extractResumeData = internalAction({
         return
       }
 
-      const documentXml = await zip.file('word/document.xml')?.async('string')
+      const documentXml = zip.file('word/document.xml')?.asText()
 
       if (!documentXml) {
         await ctx.runMutation(
@@ -81,9 +89,7 @@ export const extractResumeData = internalAction({
         return
       }
 
-      const relsXml = await zip
-        .file('word/_rels/document.xml.rels')
-        ?.async('string')
+      const relsXml = zip.file('word/_rels/document.xml.rels')?.asText()
 
       const rawText = extractPlainText(
         documentXml,

@@ -10,21 +10,22 @@ CV Patch is a TanStack Start/React application for managing and patching resumes
 
 ```bash
 # Development
-pnpm dev              # Start dev server on port 3000
+bun run dev           # Start dev server on port 3000
 
 # Build
-pnpm build            # Production build with Vite
-pnpm preview          # Preview production build
+bun run build         # Production build with Vite
+bun run serve         # Preview production build
 
 # Testing
-pnpm test             # Run all tests with Vitest
-pnpm test -- resumeSchema.test.ts  # Run single test file
-pnpm vitest run --reporter=verbose   # Run with verbose output
+bun run test          # Run all tests with Vitest
+bun run test resumeSchema.test.ts    # Run single test file
+bun run test --reporter=verbose      # Run with verbose output
 
 # Linting & Formatting
-pnpm lint             # Run ESLint
-pnpm format           # Run Prettier
-pnpm check            # Format and fix linting issues
+bun run lint          # Run oxlint
+bun run typecheck     # Run TypeScript
+bun run format        # Format with Prettier
+bun run check         # Check formatting only
 ```
 
 ## Code Style Guidelines
@@ -34,7 +35,7 @@ pnpm check            # Format and fix linting issues
 - **Semicolons**: Disabled (`semi: false`)
 - **Quotes**: Single quotes preferred
 - **Trailing commas**: Required (`"all"`)
-- Prettier handles formatting - run `npm run check` before committing
+- Prettier handles formatting - run `bun run format` before committing
 
 ### TypeScript Configuration
 
@@ -171,7 +172,7 @@ shared/           # Shared schemas/types
 
 ### Testing
 
-- Use Vitest with `@testing-library/react`
+- Use Vitest
 - Place tests in `src/__tests__/` or co-locate as `*.test.ts`
 - Use `describe` and `it` blocks for organization
 - Test file naming: `[module].test.ts`
@@ -184,16 +185,20 @@ shared/           # Shared schemas/types
 
 ### Pre-commit Checklist
 
-1. Run `pnpm check` to format and fix lint issues
-2. Run `pnpm test` to ensure tests pass
-3. Verify TypeScript compiles (`pnpm tsc --noEmit`)
+1. Run `bun run format`, then `bun run lint`
+2. Run `bun run test` to ensure tests pass
+3. Verify TypeScript compiles (`bun run typecheck`)
+
+### Deployment
+
+A push to `main` deploys on Vercel. The build command in `vercel.json` deploys the Convex functions first, then builds the app. `CONVEX_DEPLOY_KEY` is set in Vercel for Production only.
 
 ## Key Dependencies
 
 - **Framework**: TanStack Start + React 19 + Vite
 - **Backend**: Convex
 - **Auth**: Convex Auth v2 (`convex/auth.ts`), emails through Resend
-- **Styling**: Tailwind CSS v4 + shadcn/ui (base-nova style)
+- **Styling**: Tailwind CSS v4 + shadcn/ui on Base UI (base-lyra style)
 - **Forms**: TanStack Form with Zod adapter
-- **Testing**: Vitest + React Testing Library
+- **Testing**: Vitest
 - **Icons**: Tabler Icons

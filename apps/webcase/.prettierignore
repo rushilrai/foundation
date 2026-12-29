@@ -6,7 +6,6 @@ coverage
 .nitro
 .tanstack
 .output
-.vinxi
 .vercel
 src/routeTree.gen.ts
 convex/_generated
