@@ -71,7 +71,7 @@ export function ResumeDetailScreen({ resumeId }: { resumeId: string }) {
             <OriginalTab resume={resume} pdfUrl={pdfUrl} />
           </TabsContent>
 
-          <TabsContent value="content" className="mt-6">
+          <TabsContent value="content" className="mt-6" keepMounted>
             <ResumeContentTab resume={resume} />
           </TabsContent>
 

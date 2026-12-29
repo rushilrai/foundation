@@ -9,11 +9,11 @@ import { locateSkillLinks } from '../../../shared/skillLinks'
 const CONTACT_SEPARATOR = '      '
 
 // Fallback display when a link has no label — compact form of the URL.
-export function displayUrl(url: string): string {
+function displayUrl(url: string): string {
   return url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
 }
 
-export type TextSegment = {
+type TextSegment = {
   text: string
   href?: string
 }
@@ -106,22 +106,17 @@ function buildSkillSegments(
 export function renderResumeTemplate(
   templateBuffer: ArrayBuffer | Uint8Array,
   data: ResumeData,
-): Uint8Array {
+): ArrayBuffer {
   const buffer =
     templateBuffer instanceof Uint8Array
       ? templateBuffer
       : new Uint8Array(templateBuffer)
   const zip = new PizZip(buffer)
 
-  // oxlint-disable-next-line typescript/no-explicit-any -- accessing docxtemplater's undocumented internal FileTypeConfig static
-  const fileTypeConfig = (Docxtemplater as any).FileTypeConfig.docx()
-  fileTypeConfig.getTemplatedFiles = () => ['word/document.xml']
-
   const doc = new Docxtemplater(zip, {
     paragraphLoop: true,
     linebreaks: true,
     parser: expressions,
-    fileTypeConfig,
   })
 
   const contact = buildContactSegments(data.header)
@@ -174,7 +169,7 @@ function escapeXmlAttr(text: string): string {
 // Every hyperlink in the template has the placeholder r:id="link", which
 // rendered text can never contain (its quotes are escaped). Gives each one
 // its own relationship, in document order.
-function addHyperlinkTargets(zip: PizZip, hrefs: Array<string>): Uint8Array {
+function addHyperlinkTargets(zip: PizZip, hrefs: Array<string>): ArrayBuffer {
   let count = 0
   const documentXml = zip
     .file(DOCUMENT_PATH)!
@@ -198,5 +193,5 @@ function addHyperlinkTargets(zip: PizZip, hrefs: Array<string>): Uint8Array {
   zip.file(DOCUMENT_PATH, documentXml)
   zip.file(RELATIONSHIPS_PATH, relsXml)
 
-  return zip.generate({ type: 'uint8array' })
+  return zip.generate({ type: 'arraybuffer' })
 }

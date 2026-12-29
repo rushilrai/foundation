@@ -4,7 +4,7 @@ const EnvSchema = z.object({
   VITE_CONVEX_URL: z.url(),
 })
 
-export type Env = z.infer<typeof EnvSchema>
+type Env = z.infer<typeof EnvSchema>
 
 function parseEnv(raw: Record<string, string | undefined>): Env {
   const result = EnvSchema.safeParse(raw)

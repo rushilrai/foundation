@@ -19,7 +19,10 @@ export const OriginalTab = ({ resume, pdfUrl }: OriginalTabProps) => {
 
   return (
     <div className="h-[calc(100vh-160px)]">
-      <PdfRenderer pdfUrl={pdfUrl} pdfReady={!!resume.pdfFileId} />
+      <PdfRenderer
+        pdfUrl={pdfUrl}
+        isConverting={!resume.pdfFileId && !resume.pdfFailed}
+      />
     </div>
   )
 }

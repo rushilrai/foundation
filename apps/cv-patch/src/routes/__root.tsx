@@ -1,20 +1,19 @@
 import { ConvexAuthProvider } from '@convex-dev/auth/react'
-import type { ConvexQueryClient } from '@convex-dev/react-query'
 import { api } from '@convex/_generated/api.js'
-import type { QueryClient } from '@tanstack/react-query'
 import {
-  createRootRouteWithContext,
+  createRootRoute,
   HeadContent,
   Outlet,
   Scripts,
 } from '@tanstack/react-router'
+import { ConvexReactClient } from 'convex/react'
 
+import { env } from '@/env'
 import styles from '../index.css?url'
 
-export const Route = createRootRouteWithContext<{
-  queryClient: QueryClient
-  convexQueryClient: ConvexQueryClient
-}>()({
+const convex = new ConvexReactClient(env.VITE_CONVEX_URL)
+
+export const Route = createRootRoute({
   head: () => ({
     meta: [
       {
@@ -39,14 +38,9 @@ export const Route = createRootRouteWithContext<{
 })
 
 function RootComponent() {
-  const { convexQueryClient } = Route.useRouteContext()
-
   return (
     <RootDocument>
-      <ConvexAuthProvider
-        client={convexQueryClient.convexClient}
-        api={api.auth}
-      >
+      <ConvexAuthProvider client={convex} api={api.auth}>
         <Outlet />
       </ConvexAuthProvider>
     </RootDocument>

@@ -15,6 +15,6 @@ const { module } = await runnerImport('./convex/modules/patch/docxTemplate.ts')
 
 const data = JSON.parse(fs.readFileSync(dataPath, 'utf8'))
 const docx = module.renderResumeTemplate(fs.readFileSync(templatePath), data)
-fs.writeFileSync(outputPath, docx)
+fs.writeFileSync(outputPath, new Uint8Array(docx))
 
 console.log(`Rendered template -> ${outputPath}`)

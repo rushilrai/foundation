@@ -9,7 +9,6 @@ import { internalAction } from '../../_generated/server'
 import {
   MAX_HEADER_LINKS,
   ResumeDataSchema,
-  type ResumeData,
 } from '../../../shared/resumeSchema'
 import { dropMissingSkillLinks } from '../../../shared/skillLinks'
 import { textModel } from '../../configs/ai'
@@ -141,49 +140,21 @@ extras: string[]`
         prompt,
       })
 
-      if (!output) {
-        throw new Error('LLM did not return output')
-      }
-
-      let data = output
-      const issues = validateResumeData(data)
-
-      if (issues.length > 0) {
-        const { output: retryOutput } = await generateText({
-          model: textModel,
-          output: Output.object({ schema: ResumeDataSchema }),
-          instructions: system,
-          prompt: `${prompt}\n\nFix these issues:\n${issues.join('\n')}`,
-        })
-
-        if (retryOutput) {
-          data = retryOutput
-        }
-      }
-
-      const finalIssues = validateResumeData(data)
-      if (finalIssues.length > 0) {
-        throw new Error(
-          `Resume data failed validation: ${finalIssues.join('; ')}`,
-        )
-      }
-
       // A skill link whose text is not in its value can never be rendered
       // and would fail every later patch, so drop it here.
-      const skillLinks = dropMissingSkillLinks(data)
+      const skillLinks = dropMissingSkillLinks(output)
       if (skillLinks.dropped.length > 0) {
         console.warn('[extractResumeData] Dropped skill links not in value', {
           resumeId: args.resumeId,
           dropped: skillLinks.dropped,
         })
-        data = skillLinks.data
       }
 
       await ctx.runMutation(
         internal.modules.resume.mutations.updateExtractedContent,
         {
           resumeId: args.resumeId,
-          data,
+          data: skillLinks.data,
           rawText,
           status: 'ready',
           errorMessage: undefined,
@@ -243,17 +214,11 @@ export const convertResumeToPdf = internalAction({
       })
     } catch (error) {
       console.error('[convertResumeToPdf] Error (non-fatal)', error)
+
+      await ctx.runMutation(internal.modules.resume.mutations.updatePdfFileId, {
+        resumeId: args.resumeId,
+        pdfFileId: null,
+      })
     }
   },
 })
-
-function validateResumeData(data: ResumeData): Array<string> {
-  const issues: Array<string> = []
-  if (!data.header.name.trim()) issues.push('header.name is empty')
-  if (!data.header.email.trim()) issues.push('header.email is empty')
-  if (!data.header.phone.trim()) issues.push('header.phone is empty')
-  if (data.header.links.length > MAX_HEADER_LINKS) {
-    issues.push(`header.links has more than ${MAX_HEADER_LINKS} entries`)
-  }
-  return issues
-}

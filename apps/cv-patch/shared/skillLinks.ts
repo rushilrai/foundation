@@ -1,6 +1,6 @@
 import type { ResumeData, ResumeSkillLine } from './resumeSchema'
 
-export type SkillLinkRange = { start: number; end: number }
+type SkillLinkRange = { start: number; end: number }
 
 // Where each link of a skill line sits inside its value, in link order: the
 // first occurrence of the link text not overlapping an earlier link. N links

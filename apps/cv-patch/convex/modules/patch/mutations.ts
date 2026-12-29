@@ -6,7 +6,6 @@ import { internalMutation, mutation } from '../../_generated/server'
 import { rateLimiter } from '../../configs/rateLimiter'
 import { nullableResumeDataValidator } from '../common/resumeData'
 import { getByIdWithAuth as getResumeByIdWithAuth } from '../resume/helpers'
-import { getByIdWithAuth } from './helpers'
 
 export const create = mutation({
   args: {
@@ -75,32 +74,7 @@ export const create = mutation({
   },
 })
 
-export const remove = mutation({
-  args: { patchId: v.id('patches') },
-  handler: async (
-    ctx,
-    args,
-  ): Promise<{ success: true } | { error: string }> => {
-    const result = await getByIdWithAuth(ctx, args.patchId)
-
-    if ('error' in result) {
-      return result
-    }
-
-    try {
-      await ctx.db.patch(args.patchId, {
-        deleted: true,
-        updatedAt: Date.now(),
-      })
-
-      return { success: true }
-    } catch (error) {
-      console.error('Error deleting patch', error)
-      return { error: 'PATCH_DELETE_FAILED' }
-    }
-  },
-})
-
+// A null pdfFileId means the conversion failed.
 export const updatePdfFileId = internalMutation({
   args: {
     patchId: v.id('patches'),
@@ -108,7 +82,9 @@ export const updatePdfFileId = internalMutation({
   },
   handler: async (ctx, args): Promise<void> => {
     await ctx.db.patch(args.patchId, {
-      pdfFileId: args.pdfFileId,
+      // Null when the conversion failed, which must not lose an earlier PDF.
+      ...(args.pdfFileId && { pdfFileId: args.pdfFileId }),
+      pdfFailed: args.pdfFileId === null,
       updatedAt: Date.now(),
     })
   },

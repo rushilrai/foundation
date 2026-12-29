@@ -5,12 +5,9 @@ build
 *.env
 *.env.*local
 coverage
-dist-ssr
 *.local
 .nitro
 .tanstack
-.wrangler
 .output
-.vinxi
 .vercel
 scripts/rendered-sample.docx

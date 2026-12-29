@@ -1,10 +1,9 @@
 import {
-  getEmptyResumeData,
   MAX_HEADER_LINKS,
   ResumeDataSchema,
   type ResumeData,
 } from '@shared/resumeSchema'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -24,7 +23,7 @@ import {
   splitLines,
 } from '@/modules/resume/contentLines'
 import { useUpdateResumeData } from '@/modules/resume/mutations'
-import type { Resume } from '@/modules/resume/schema'
+import type { Resume, ResumeId } from '@/modules/resume/schema'
 
 const SAVED_NOTICE_MS = 3000
 
@@ -33,32 +32,6 @@ type ResumeContentTabProps = {
 }
 
 export const ResumeContentTab = ({ resume }: ResumeContentTabProps) => {
-  const [draft, setDraft] = useState<ResumeData>(
-    resume.data ?? getEmptyResumeData(),
-  )
-  const [isSaving, setIsSaving] = useState(false)
-  const [saveError, setSaveError] = useState<string | null>(null)
-  const [justSaved, setJustSaved] = useState(false)
-  const [jsonOpen, setJsonOpen] = useState(false)
-  const [jsonDraft, setJsonDraft] = useState('')
-  const updateData = useUpdateResumeData()
-
-  useEffect(() => {
-    if (resume.data) {
-      setDraft(resume.data)
-    }
-  }, [resume.data])
-
-  useEffect(() => {
-    if (!justSaved) {
-      return
-    }
-    const timeout = setTimeout(() => setJustSaved(false), SAVED_NOTICE_MS)
-    return () => clearTimeout(timeout)
-  }, [justSaved])
-
-  const jsonValue = useMemo(() => JSON.stringify(draft, null, 2), [draft])
-
   if (resume.status === 'error') {
     return (
       <div className="text-sm text-destructive">
@@ -76,15 +49,53 @@ export const ResumeContentTab = ({ resume }: ResumeContentTabProps) => {
     )
   }
 
+  return (
+    <ResumeContentForm
+      key={resume._id}
+      resumeId={resume._id}
+      initialData={resume.data}
+    />
+  )
+}
+
+type ResumeContentFormProps = {
+  resumeId: ResumeId
+  initialData: ResumeData
+}
+
+// The draft only starts from the saved data. The server sends the resume
+// again on every change, such as a finished PDF, and that must not replace
+// what is being typed.
+const ResumeContentForm = ({
+  resumeId,
+  initialData,
+}: ResumeContentFormProps) => {
+  const [draft, setDraft] = useState(initialData)
+  const [isSaving, setIsSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [justSaved, setJustSaved] = useState(false)
+  const [jsonOpen, setJsonOpen] = useState(false)
+  const [jsonDraft, setJsonDraft] = useState('')
+  const updateData = useUpdateResumeData()
+
+  useEffect(() => {
+    if (!justSaved) {
+      return
+    }
+    const timeout = setTimeout(() => setJustSaved(false), SAVED_NOTICE_MS)
+    return () => clearTimeout(timeout)
+  }, [justSaved])
+
   const handleSave = async () => {
     setIsSaving(true)
     setSaveError(null)
     setJustSaved(false)
+    // Show the cleaned lists that get stored. Set before the request, so text
+    // typed while it runs is kept.
+    const data = cleanListFields(draft)
+    setDraft(data)
     try {
-      const result = await updateData({
-        resumeId: resume._id,
-        data: cleanListFields(draft),
-      })
+      const result = await updateData({ resumeId, data })
       if ('error' in result) {
         console.error('Failed to save resume data', result.error)
         setSaveError(
@@ -418,7 +429,7 @@ export const ResumeContentTab = ({ resume }: ResumeContentTabProps) => {
             onOpenChange={(open) => {
               setJsonOpen(open)
               if (open) {
-                setJsonDraft(jsonValue)
+                setJsonDraft(JSON.stringify(draft, null, 2))
               }
             }}
           >

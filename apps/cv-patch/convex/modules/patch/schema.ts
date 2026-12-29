@@ -3,7 +3,7 @@ import { v } from 'convex/values'
 
 import { nullableResumeDataValidator } from '../common/resumeData'
 
-export const patchFields = {
+export const patchTable = defineTable({
   resumeId: v.id('resumes'),
   userId: v.id('users'),
   title: v.string(),
@@ -15,6 +15,7 @@ export const patchFields = {
   data: nullableResumeDataValidator,
   patchedFileId: v.nullable(v.id('_storage')),
   pdfFileId: v.nullable(v.id('_storage')),
+  pdfFailed: v.optional(v.boolean()),
   changes: v.nullable(v.array(v.string())),
   status: v.union(
     v.literal('generating'),
@@ -25,10 +26,4 @@ export const patchFields = {
   deleted: v.boolean(),
   createdAt: v.number(),
   updatedAt: v.number(),
-}
-
-export const patchTable = defineTable(patchFields)
-  .index('by_resumeId', ['resumeId'])
-  .index('by_userId', ['userId'])
-  .index('by_resumeId_deleted', ['resumeId', 'deleted'])
-  .index('by_userId_deleted', ['userId', 'deleted'])
+}).index('by_resumeId_deleted', ['resumeId', 'deleted'])

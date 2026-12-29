@@ -1,8 +1,4 @@
-import {
-  getEmptyResumeData,
-  type ResumeData,
-  type ResumeSkillLine,
-} from '@shared/resumeSchema'
+import type { ResumeData, ResumeSkillLine } from '@shared/resumeSchema'
 import {
   dropMissingSkillLinks,
   findMissingSkillLinks,
@@ -10,6 +6,8 @@ import {
   locateSkillLinks,
 } from '@shared/skillLinks'
 import { describe, expect, it } from 'vitest'
+
+import { emptyResume } from './fixtures'
 
 const line = (
   value: string,
@@ -22,7 +20,7 @@ const line = (
 })
 
 const withSkills = (skills: Array<ResumeSkillLine>): ResumeData => ({
-  ...getEmptyResumeData(),
+  ...emptyResume,
   skills,
 })
 

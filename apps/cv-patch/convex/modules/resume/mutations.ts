@@ -84,61 +84,6 @@ export const create = mutation({
   },
 })
 
-export const update = mutation({
-  args: {
-    resumeId: v.id('resumes'),
-    title: v.optional(v.string()),
-  },
-  handler: async (
-    ctx,
-    args,
-  ): Promise<{ success: true } | { error: string }> => {
-    const result = await getByIdWithAuth(ctx, args.resumeId)
-
-    if ('error' in result) {
-      return result
-    }
-
-    try {
-      await ctx.db.patch(args.resumeId, {
-        ...(args.title !== undefined && { title: args.title }),
-        updatedAt: Date.now(),
-      })
-
-      return { success: true }
-    } catch (error) {
-      console.error('Error updating resume', error)
-      return { error: 'RESUME_UPDATE_FAILED' }
-    }
-  },
-})
-
-export const remove = mutation({
-  args: { resumeId: v.id('resumes') },
-  handler: async (
-    ctx,
-    args,
-  ): Promise<{ success: true } | { error: string }> => {
-    const result = await getByIdWithAuth(ctx, args.resumeId)
-
-    if ('error' in result) {
-      return result
-    }
-
-    try {
-      await ctx.db.patch(args.resumeId, {
-        deleted: true,
-        updatedAt: Date.now(),
-      })
-
-      return { success: true }
-    } catch (error) {
-      console.error('Error deleting resume', error)
-      return { error: 'RESUME_DELETE_FAILED' }
-    }
-  },
-})
-
 export const updateExtractedContent = internalMutation({
   args: {
     resumeId: v.id('resumes'),
@@ -158,6 +103,7 @@ export const updateExtractedContent = internalMutation({
   },
 })
 
+// A null pdfFileId means the conversion failed.
 export const updatePdfFileId = internalMutation({
   args: {
     resumeId: v.id('resumes'),
@@ -165,7 +111,9 @@ export const updatePdfFileId = internalMutation({
   },
   handler: async (ctx, args): Promise<void> => {
     await ctx.db.patch(args.resumeId, {
-      pdfFileId: args.pdfFileId,
+      // Null when the conversion failed, which must not lose an earlier PDF.
+      ...(args.pdfFileId && { pdfFileId: args.pdfFileId }),
+      pdfFailed: args.pdfFileId === null,
       updatedAt: Date.now(),
     })
   },

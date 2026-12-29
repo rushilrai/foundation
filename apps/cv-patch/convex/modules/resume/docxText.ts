@@ -24,7 +24,7 @@ export function parseHyperlinkTargets(relsXml: string): Map<string, string> {
 
 // Appends each hyperlink's target after its visible text so the LLM can see
 // real URLs, e.g. "LinkedIn (https://linkedin.com/in/foo)".
-export function inlineHyperlinkTargets(
+function inlineHyperlinkTargets(
   xml: string,
   targets: Map<string, string>,
 ): string {
@@ -68,7 +68,7 @@ export function extractPlainText(
   return paragraphs.join('\n')
 }
 
-export function extractTextFromParagraph(paragraphXml: string): string {
+function extractTextFromParagraph(paragraphXml: string): string {
   const normalized = paragraphXml
     .replace(/<w:tab[^>]*\/>/g, '<w:t>\t</w:t>')
     .replace(/<w:br[^>]*\/>/g, '<w:t>\n</w:t>')

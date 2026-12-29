@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { getEmptyResumeData } from '../../shared/resumeSchema'
 import {
   cleanListFields,
   joinLines,
   splitLines,
 } from '../modules/resume/contentLines'
+import { emptyResume } from './fixtures'
 
 describe('splitLines', () => {
   it('keeps trailing spaces and blank lines while typing', () => {
@@ -18,7 +18,7 @@ describe('splitLines', () => {
 describe('cleanListFields', () => {
   it('trims list items and drops blank ones on save', () => {
     const data = {
-      ...getEmptyResumeData(),
+      ...emptyResume,
       experience: [
         {
           company: 'Acme (via Initech)',

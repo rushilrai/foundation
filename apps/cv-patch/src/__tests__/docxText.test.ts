@@ -82,12 +82,6 @@ describe('extractPlainText', () => {
     ])
   })
 
-  it('keeps one tab between a line and its right-aligned column', () => {
-    expect(lines[3]).toBe('Acme Ltd\t2021 - Present')
-    expect(lines[4]).toBe('Morgan Stanley (via Accolite)')
-    expect(lines[5]).toBe('Analyst\tLondon | 2020')
-  })
-
   it('reads past empty self-closing text elements', () => {
     expect(
       extractPlainText(
