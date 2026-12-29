@@ -1,16 +1,12 @@
 import { convexQuery } from '@convex-dev/react-query'
 import { api } from '@convex/_generated/api'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 
-export const currentUserQuery = convexQuery(
-  api.modules.auth.queries.currentUser,
-  {},
-)
+const currentUserQuery = convexQuery(api.modules.user.queries.currentUser, {})
 
-// The signed-in user's name and email. Load `currentUserQuery` in the route
-// loader so it renders on the server.
-export function useCurrentUser() {
-  const { data } = useSuspenseQuery(currentUserQuery)
+/** The signed-in user's email, or null while it loads. */
+export function useCurrentUserEmail() {
+  const { data } = useQuery(currentUserQuery)
 
-  return 'user' in data ? data.user : null
+  return data && 'email' in data ? data.email : null
 }

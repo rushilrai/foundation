@@ -14,7 +14,6 @@ import {
 } from '../../../shared/url'
 import { rateLimiter } from '../../configs/rateLimiter'
 import { readLink } from '../../lib/metadata/read'
-import { getUserId } from '../auth/helpers'
 import { answerQuestion, suggestTags, summarizePage } from './ai'
 import {
   hasGenericDescription,
@@ -60,7 +59,9 @@ export const preview = action({
     | { preview: LinkPreview }
     | { error: 'UNAUTHORIZED' | 'INVALID_URL' | 'RATE_LIMITED' }
   > => {
-    const userId = await getUserId(ctx)
+    const userId = await ctx.runQuery(
+      internal.modules.user.queries.currentUserIdInternal,
+    )
     if (!userId) {
       return { error: 'UNAUTHORIZED' }
     }
@@ -154,7 +155,9 @@ export const ask = action({
           | 'AI_UNAVAILABLE'
       }
   > => {
-    const userId = await getUserId(ctx)
+    const userId = await ctx.runQuery(
+      internal.modules.user.queries.currentUserIdInternal,
+    )
     if (!userId) {
       return { error: 'UNAUTHORIZED' }
     }

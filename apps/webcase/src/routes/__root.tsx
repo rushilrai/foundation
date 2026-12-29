@@ -1,5 +1,6 @@
-import { ConvexBetterAuthProvider } from '@convex-dev/better-auth/react'
+import { ConvexAuthProvider } from '@convex-dev/auth/react'
 import type { ConvexQueryClient } from '@convex-dev/react-query'
+import { api } from '@convex/_generated/api'
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
 import {
   createRootRouteWithContext,
@@ -8,8 +9,6 @@ import {
   Scripts,
 } from '@tanstack/react-router'
 
-import { authClient } from '@/modules/auth/client'
-import { getAuthToken } from '@/modules/auth/functions'
 import styles from '../index.css?url'
 
 const DESCRIPTION = 'Your saved links, tagged and searchable.'
@@ -47,30 +46,21 @@ export const Route = createRootRouteWithContext<{
       { rel: 'apple-touch-icon', href: '/icons/apple-touch-icon.png' },
     ],
   }),
-  beforeLoad: async ({ context }) => {
-    const token = await getAuthToken()
-
-    // Only set during SSR: authenticates the server's Convex queries.
-    if (token) context.convexQueryClient.serverHttpClient?.setAuth(token)
-
-    return { isAuthenticated: token !== null, token }
-  },
   shellComponent: RootComponent,
 })
 
 function RootComponent() {
-  const { convexQueryClient, queryClient, token } = Route.useRouteContext()
+  const { convexQueryClient, queryClient } = Route.useRouteContext()
 
   return (
     <RootDocument>
       <QueryClientProvider client={queryClient}>
-        <ConvexBetterAuthProvider
+        <ConvexAuthProvider
           client={convexQueryClient.convexClient}
-          authClient={authClient}
-          initialToken={token}
+          api={api.auth}
         >
           <Outlet />
-        </ConvexBetterAuthProvider>
+        </ConvexAuthProvider>
       </QueryClientProvider>
     </RootDocument>
   )

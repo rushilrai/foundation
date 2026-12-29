@@ -24,6 +24,3 @@ export const DAILY_IMPORT_LIMIT = 1_000
 export const MAX_LINKS_PER_USER = 5_000
 // A pending summary this far past its due time is stuck and may be retried.
 export const SUMMARY_STUCK_AFTER_MS = 10 * 60_000
-
-// A new account's password, checked by the sign-up form and by Better Auth.
-export const MIN_PASSWORD_LENGTH = 8

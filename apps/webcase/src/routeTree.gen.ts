@@ -9,22 +9,25 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as LibraryRouteImport } from './routes/_library'
-import { Route as ImportRouteImport } from './routes/import'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as GuestRouteImport } from './routes/_guest'
 import { Route as OpenRouteImport } from './routes/open'
-import { Route as SignInRouteImport } from './routes/sign-in'
-import { Route as SignUpRouteImport } from './routes/sign-up'
-import { Route as LibraryIndexRouteImport } from './routes/_library/index'
-import { Route as LibrarySaveRouteImport } from './routes/_library/save'
-import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ValidateEmailRouteImport } from './routes/validate-email'
+import { Route as AppLibraryRouteImport } from './routes/_app/_library'
+import { Route as AppImportRouteImport } from './routes/_app/import'
+import { Route as GuestForgotPasswordRouteImport } from './routes/_guest/forgot-password'
+import { Route as GuestSignInRouteImport } from './routes/_guest/sign-in'
+import { Route as GuestSignUpRouteImport } from './routes/_guest/sign-up'
+import { Route as AppLibraryIndexRouteImport } from './routes/_app/_library/index'
+import { Route as AppLibrarySaveRouteImport } from './routes/_app/_library/save'
 
-const LibraryRoute = LibraryRouteImport.update({
-  id: '/_library',
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ImportRoute = ImportRouteImport.update({
-  id: '/import',
-  path: '/import',
+const GuestRoute = GuestRouteImport.update({
+  id: '/_guest',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OpenRoute = OpenRouteImport.update({
@@ -32,115 +35,149 @@ const OpenRoute = OpenRouteImport.update({
   path: '/open',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SignInRoute = SignInRouteImport.update({
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ValidateEmailRoute = ValidateEmailRouteImport.update({
+  id: '/validate-email',
+  path: '/validate-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppLibraryRoute = AppLibraryRouteImport.update({
+  id: '/_library',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppImportRoute = AppImportRouteImport.update({
+  id: '/import',
+  path: '/import',
+  getParentRoute: () => AppRoute,
+} as any)
+const GuestForgotPasswordRoute = GuestForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => GuestRoute,
+} as any)
+const GuestSignInRoute = GuestSignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => GuestRoute,
 } as any)
-const SignUpRoute = SignUpRouteImport.update({
+const GuestSignUpRoute = GuestSignUpRouteImport.update({
   id: '/sign-up',
   path: '/sign-up',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => GuestRoute,
 } as any)
-const LibraryIndexRoute = LibraryIndexRouteImport.update({
+const AppLibraryIndexRoute = AppLibraryIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => LibraryRoute,
+  getParentRoute: () => AppLibraryRoute,
 } as any)
-const LibrarySaveRoute = LibrarySaveRouteImport.update({
+const AppLibrarySaveRoute = AppLibrarySaveRouteImport.update({
   id: '/save',
   path: '/save',
-  getParentRoute: () => LibraryRoute,
-} as any)
-const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
-  id: '/api/auth/$',
-  path: '/api/auth/$',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppLibraryRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof LibraryIndexRoute
-  '/import': typeof ImportRoute
+  '/': typeof AppLibraryIndexRoute
   '/open': typeof OpenRoute
-  '/sign-in': typeof SignInRoute
-  '/sign-up': typeof SignUpRoute
-  '/save': typeof LibrarySaveRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/validate-email': typeof ValidateEmailRoute
+  '/import': typeof AppImportRoute
+  '/forgot-password': typeof GuestForgotPasswordRoute
+  '/sign-in': typeof GuestSignInRoute
+  '/sign-up': typeof GuestSignUpRoute
+  '/save': typeof AppLibrarySaveRoute
 }
 export interface FileRoutesByTo {
-  '/import': typeof ImportRoute
+  '/': typeof AppLibraryIndexRoute
   '/open': typeof OpenRoute
-  '/sign-in': typeof SignInRoute
-  '/sign-up': typeof SignUpRoute
-  '/save': typeof LibrarySaveRoute
-  '/': typeof LibraryIndexRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/validate-email': typeof ValidateEmailRoute
+  '/import': typeof AppImportRoute
+  '/forgot-password': typeof GuestForgotPasswordRoute
+  '/sign-in': typeof GuestSignInRoute
+  '/sign-up': typeof GuestSignUpRoute
+  '/save': typeof AppLibrarySaveRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/_library': typeof LibraryRouteWithChildren
-  '/import': typeof ImportRoute
+  '/_app': typeof AppRouteWithChildren
+  '/_guest': typeof GuestRouteWithChildren
   '/open': typeof OpenRoute
-  '/sign-in': typeof SignInRoute
-  '/sign-up': typeof SignUpRoute
-  '/_library/save': typeof LibrarySaveRoute
-  '/_library/': typeof LibraryIndexRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/validate-email': typeof ValidateEmailRoute
+  '/_app/_library': typeof AppLibraryRouteWithChildren
+  '/_app/import': typeof AppImportRoute
+  '/_guest/forgot-password': typeof GuestForgotPasswordRoute
+  '/_guest/sign-in': typeof GuestSignInRoute
+  '/_guest/sign-up': typeof GuestSignUpRoute
+  '/_app/_library/save': typeof AppLibrarySaveRoute
+  '/_app/_library/': typeof AppLibraryIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/import'
     | '/open'
+    | '/reset-password'
+    | '/validate-email'
+    | '/import'
+    | '/forgot-password'
     | '/sign-in'
     | '/sign-up'
     | '/save'
-    | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/import'
+    | '/'
     | '/open'
+    | '/reset-password'
+    | '/validate-email'
+    | '/import'
+    | '/forgot-password'
     | '/sign-in'
     | '/sign-up'
     | '/save'
-    | '/'
-    | '/api/auth/$'
   id:
     | '__root__'
-    | '/_library'
-    | '/import'
+    | '/_app'
+    | '/_guest'
     | '/open'
-    | '/sign-in'
-    | '/sign-up'
-    | '/_library/save'
-    | '/_library/'
-    | '/api/auth/$'
+    | '/reset-password'
+    | '/validate-email'
+    | '/_app/_library'
+    | '/_app/import'
+    | '/_guest/forgot-password'
+    | '/_guest/sign-in'
+    | '/_guest/sign-up'
+    | '/_app/_library/save'
+    | '/_app/_library/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  LibraryRoute: typeof LibraryRouteWithChildren
-  ImportRoute: typeof ImportRoute
+  AppRoute: typeof AppRouteWithChildren
+  GuestRoute: typeof GuestRouteWithChildren
   OpenRoute: typeof OpenRoute
-  SignInRoute: typeof SignInRoute
-  SignUpRoute: typeof SignUpRoute
-  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  ValidateEmailRoute: typeof ValidateEmailRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/_library': {
-      id: '/_library'
+    '/_app': {
+      id: '/_app'
       path: ''
       fullPath: '/'
-      preLoaderRoute: typeof LibraryRouteImport
+      preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/import': {
-      id: '/import'
-      path: '/import'
-      fullPath: '/import'
-      preLoaderRoute: typeof ImportRouteImport
+    '/_guest': {
+      id: '/_guest'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof GuestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/open': {
@@ -150,64 +187,118 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OpenRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sign-in': {
-      id: '/sign-in'
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/validate-email': {
+      id: '/validate-email'
+      path: '/validate-email'
+      fullPath: '/validate-email'
+      preLoaderRoute: typeof ValidateEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/_library': {
+      id: '/_app/_library'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppLibraryRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/import': {
+      id: '/_app/import'
+      path: '/import'
+      fullPath: '/import'
+      preLoaderRoute: typeof AppImportRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_guest/forgot-password': {
+      id: '/_guest/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof GuestForgotPasswordRouteImport
+      parentRoute: typeof GuestRoute
+    }
+    '/_guest/sign-in': {
+      id: '/_guest/sign-in'
       path: '/sign-in'
       fullPath: '/sign-in'
-      preLoaderRoute: typeof SignInRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof GuestSignInRouteImport
+      parentRoute: typeof GuestRoute
     }
-    '/sign-up': {
-      id: '/sign-up'
+    '/_guest/sign-up': {
+      id: '/_guest/sign-up'
       path: '/sign-up'
       fullPath: '/sign-up'
-      preLoaderRoute: typeof SignUpRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof GuestSignUpRouteImport
+      parentRoute: typeof GuestRoute
     }
-    '/_library/': {
-      id: '/_library/'
+    '/_app/_library/': {
+      id: '/_app/_library/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof LibraryIndexRouteImport
-      parentRoute: typeof LibraryRoute
+      preLoaderRoute: typeof AppLibraryIndexRouteImport
+      parentRoute: typeof AppLibraryRoute
     }
-    '/_library/save': {
-      id: '/_library/save'
+    '/_app/_library/save': {
+      id: '/_app/_library/save'
       path: '/save'
       fullPath: '/save'
-      preLoaderRoute: typeof LibrarySaveRouteImport
-      parentRoute: typeof LibraryRoute
-    }
-    '/api/auth/$': {
-      id: '/api/auth/$'
-      path: '/api/auth/$'
-      fullPath: '/api/auth/$'
-      preLoaderRoute: typeof ApiAuthSplatRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppLibrarySaveRouteImport
+      parentRoute: typeof AppLibraryRoute
     }
   }
 }
 
-interface LibraryRouteChildren {
-  LibrarySaveRoute: typeof LibrarySaveRoute
-  LibraryIndexRoute: typeof LibraryIndexRoute
+interface AppLibraryRouteChildren {
+  AppLibrarySaveRoute: typeof AppLibrarySaveRoute
+  AppLibraryIndexRoute: typeof AppLibraryIndexRoute
 }
 
-const LibraryRouteChildren: LibraryRouteChildren = {
-  LibrarySaveRoute: LibrarySaveRoute,
-  LibraryIndexRoute: LibraryIndexRoute,
+const AppLibraryRouteChildren: AppLibraryRouteChildren = {
+  AppLibrarySaveRoute: AppLibrarySaveRoute,
+  AppLibraryIndexRoute: AppLibraryIndexRoute,
 }
 
-const LibraryRouteWithChildren =
-  LibraryRoute._addFileChildren(LibraryRouteChildren)
+const AppLibraryRouteWithChildren = AppLibraryRoute._addFileChildren(
+  AppLibraryRouteChildren,
+)
+
+interface AppRouteChildren {
+  AppLibraryRoute: typeof AppLibraryRouteWithChildren
+  AppImportRoute: typeof AppImportRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppLibraryRoute: AppLibraryRouteWithChildren,
+  AppImportRoute: AppImportRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
+interface GuestRouteChildren {
+  GuestForgotPasswordRoute: typeof GuestForgotPasswordRoute
+  GuestSignInRoute: typeof GuestSignInRoute
+  GuestSignUpRoute: typeof GuestSignUpRoute
+}
+
+const GuestRouteChildren: GuestRouteChildren = {
+  GuestForgotPasswordRoute: GuestForgotPasswordRoute,
+  GuestSignInRoute: GuestSignInRoute,
+  GuestSignUpRoute: GuestSignUpRoute,
+}
+
+const GuestRouteWithChildren = GuestRoute._addFileChildren(GuestRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
-  LibraryRoute: LibraryRouteWithChildren,
-  ImportRoute: ImportRoute,
+  AppRoute: AppRouteWithChildren,
+  GuestRoute: GuestRouteWithChildren,
   OpenRoute: OpenRoute,
-  SignInRoute: SignInRoute,
-  SignUpRoute: SignUpRoute,
-  ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  ValidateEmailRoute: ValidateEmailRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

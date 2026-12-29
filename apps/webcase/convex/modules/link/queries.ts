@@ -1,10 +1,10 @@
+import { getAuthUserId } from '@convex-dev/auth/server'
 import { v } from 'convex/values'
 
 import type { Doc, Id } from '../../_generated/dataModel'
 import { internalQuery, query } from '../../_generated/server'
 import type { TagCount } from '../../../shared/tags'
 import { cutText } from '../../../shared/text'
-import { getUserId } from '../auth/helpers'
 import { getByUrl, getUserLinks } from './helpers'
 
 // The whole library at once: search and tag filters run in the browser.
@@ -13,7 +13,7 @@ export const list = query({
   handler: async (
     ctx,
   ): Promise<{ links: Array<Doc<'links'>> } | { error: 'UNAUTHORIZED' }> => {
-    const userId = await getUserId(ctx)
+    const userId = await getAuthUserId(ctx)
     if (!userId) {
       return { error: 'UNAUTHORIZED' }
     }

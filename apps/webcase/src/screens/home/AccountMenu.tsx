@@ -11,15 +11,10 @@ const ITEM_CLASS =
 type AccountMenuProps = {
   email: string | null
   onSignOut: () => void
-  signingOut: boolean
 }
 
 /** A quiet icon in the header: who is signed in, import, sign out. */
-export const AccountMenu = ({
-  email,
-  onSignOut,
-  signingOut,
-}: AccountMenuProps) => {
+export const AccountMenu = ({ email, onSignOut }: AccountMenuProps) => {
   return (
     <Menu.Root>
       <Menu.Trigger
@@ -61,13 +56,9 @@ export const AccountMenu = ({
               <IconFileImport aria-hidden />
               Import from Pocket
             </Menu.LinkItem>
-            <Menu.Item
-              className={ITEM_CLASS}
-              disabled={signingOut}
-              onClick={onSignOut}
-            >
+            <Menu.Item className={ITEM_CLASS} onClick={onSignOut}>
               <IconLogout aria-hidden />
-              {signingOut ? 'Signing out…' : 'Sign out'}
+              Sign out
             </Menu.Item>
           </Menu.Popup>
         </Menu.Positioner>

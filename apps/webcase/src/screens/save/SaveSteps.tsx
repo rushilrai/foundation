@@ -29,9 +29,9 @@ export const SaveSteps = ({
   onBusyChange,
 }: SaveStepsProps) => {
   const navigate = useNavigate({ from: '/save' })
-  // A link entered or cleared in the sheet. It applies at once, while the
-  // search params follow (a navigation re-runs the root's auth check, a
-  // server round trip), so reloading keeps the link.
+  // A link entered or cleared in the sheet. It is saved exactly as entered,
+  // while one from the search params is looked for in what was shared
+  // (findSharedUrl). The search params follow, so reloading keeps the link.
   const [entered, setEntered] = useState<{ url: string | null } | null>(null)
   const url = entered ? entered.url : findSharedUrl(search)
   // The link being replaced, so Change starts from it.

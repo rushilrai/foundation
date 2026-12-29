@@ -1,54 +1,48 @@
+import type { AnyFieldApi } from '@tanstack/react-form'
+
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 
 type AuthTextFieldProps = {
-  name: string
+  field: AnyFieldApi
   label: string
-  type: 'text' | 'email' | 'password'
-  autoComplete: string
-  value: string
-  onChange: (value: string) => void
-  onBlur: () => void
-  // Shown once the field has been touched or the form submitted.
-  errors: Array<{ message?: string } | undefined>
-  showErrors: boolean
+  type: 'email' | 'password'
+  autoComplete: 'username' | 'current-password' | 'new-password'
 }
 
 export const AuthTextField = ({
-  name,
+  field,
   label,
   type,
   autoComplete,
-  value,
-  onChange,
-  onBlur,
-  errors,
-  showErrors,
 }: AuthTextFieldProps) => {
-  const isInvalid = showErrors && errors.length > 0
-  const errorId = `${name}-error`
+  const { value, meta } = field.state
+  // Not while the first try is still being typed.
+  const isInvalid =
+    !meta.isValid && (meta.isBlurred || field.form.state.submissionAttempts > 0)
+  const errorId = `${field.name}-error`
 
   return (
     <Field data-invalid={isInvalid} className="gap-1">
-      <FieldLabel htmlFor={name} className="text-muted-foreground">
+      <FieldLabel htmlFor={field.name} className="text-muted-foreground">
         {label}
       </FieldLabel>
 
       <Input
-        id={name}
-        name={name}
+        id={field.name}
+        name={field.name}
         type={type}
         autoComplete={autoComplete}
-        autoCapitalize={type === 'text' ? 'words' : 'none'}
+        autoCapitalize="none"
         spellCheck={false}
         value={value}
-        onChange={(event) => onChange(event.target.value)}
-        onBlur={onBlur}
+        onChange={(event) => field.handleChange(event.target.value)}
+        onBlur={field.handleBlur}
         aria-invalid={isInvalid}
         aria-describedby={isInvalid ? errorId : undefined}
       />
 
-      {isInvalid && <FieldError id={errorId} errors={errors} />}
+      {isInvalid && <FieldError id={errorId} errors={meta.errors} />}
     </Field>
   )
 }
