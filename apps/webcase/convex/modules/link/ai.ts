@@ -137,13 +137,16 @@ export const suggestTags = async (
 
 const MAX_SUMMARY_LENGTH = 200
 
+// Unwraps the bold, code and quotes a model adds although told not to.
+// Only pairs, and quotes only around the whole sentence: "C#", snake_case
+// and a quoted name in it are the text's own.
 const cleanSummary = (text: string): string | undefined => {
   const summary = text
-    .replace(/[*_`#>]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
-    .replace(/^["'“”]+|["'“”]+$/g, '')
-    .trim()
+    .replace(/\*\*(\S|\S.*?\S)\*\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/^(?:"([^"]+)"|'([^']+)'|“([^“”]+)”)$/, '$1$2$3')
 
   return capWords(summary, MAX_SUMMARY_LENGTH) || undefined
 }

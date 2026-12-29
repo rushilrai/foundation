@@ -16,7 +16,6 @@ export const instagram: Site = {
     isInstagramUrl(url)
       ? {
           domain: 'instagram.com',
-          provides: { description: false, image: false },
           cleanPage: (metadata) =>
             metadata.title &&
             INSTAGRAM_LOGIN_TITLES.includes(metadata.title.trim())

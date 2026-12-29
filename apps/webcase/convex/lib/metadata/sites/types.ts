@@ -33,9 +33,6 @@ export type SiteMetadata = {
 export type SitePage = {
   // The site's own domain, shown for the link: never the endpoint's host.
   domain: string
-  // Fields this rule fills for this link (resolve or fromUrl), so
-  // re-enrichment can tell a link it filled from one still missing them.
-  provides: { description: boolean; image: boolean }
   // 1. rewrite: the link is really another URL, found by following its
   // redirects (a Reddit share link is a post). The link is read as that
   // URL, under that URL's rule; the stored URL is not changed. Wrappers
@@ -46,17 +43,15 @@ export type SitePage = {
   // Where both answer, its title wins and each other field comes from
   // whichever has it, the endpoint first.
   resolve?: (getJson: GetJson) => Promise<SiteMetadata | null>
-  // 3. cleanPage: fixes what the page fetch read; null when the page is
-  // not the content (a login wall), which then counts as unread.
+  // 3. cleanPage: fixes what the page fetch read (a description the site
+  // gives every page is dropped); null when the page is not the content (a
+  // login wall), which then counts as unread.
   cleanPage?: (metadata: PageMetadata) => PageMetadata | null
   // 3, for a title alone: the site's decoration removed ("From the …
   // community on Reddit: ", " : Google Search"), undefined when nothing
   // that names the page is left. read.ts applies it to what was read, and
-  // re-enrichment to stored titles, so a decorated title is replaceable.
+  // enrichment to stored titles: imported ones arrive decorated too.
   cleanTitle?: (title: string) => string | undefined
-  // 3, for a description: true for one the site gives every page, which
-  // says nothing; dropped when read, replaced when stored.
-  isGenericDescription?: (description: string) => boolean
   // 4. from the URL: a title or description taken from the link's URL or
   // the redirects it went through (`redirects`, the link first), given
   // what was read. Fills only fields nothing else filled.

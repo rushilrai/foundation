@@ -113,13 +113,6 @@ export const parseHttpUrl = (raw: string): URL | null => {
   return url
 }
 
-// True when the link is a redirect wrapper that parseHttpUrl replaces by
-// its destination: a link stored before wrappers were unwrapped.
-export const isRewrittenUrl = (raw: string): boolean => {
-  const literal = parseOne(raw)
-  return !!literal && parseHttpUrl(raw)?.href !== literal.href
-}
-
 // Host shown next to a link: lowercase, without a leading "www.".
 export const domainOf = (url: URL): string =>
   url.hostname.toLowerCase().replace(/^www\./, '')
@@ -136,7 +129,7 @@ export const hostPathTitle = (url: URL): string =>
 // shared/sites), or null when no rule claims it or this URL holds none. A
 // title from the URL is a per-site opt-in, never a generic guess:
 // "uber.com/en-US/blog/engineering" is not a title called "En US".
-export const urlTitle = (url: URL): string | null =>
+const urlTitle = (url: URL): string | null =>
   cutText(urlRuleFor(url)?.title?.(url) ?? '', MAX_TITLE_LENGTH) || null
 
 // Title used when neither a site rule nor the page gave one: the title

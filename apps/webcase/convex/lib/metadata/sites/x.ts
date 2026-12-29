@@ -67,7 +67,6 @@ export const x: Site = {
 
     return {
       domain: 'x.com',
-      provides: { description: true, image: false },
       resolve: async (getJson) => {
         const canonical = `https://x.com/${handle}/status/${id}`
         const body = asRecord(

@@ -1,11 +1,7 @@
 import type { Doc, Id } from '../../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
 import { normalizeTags } from '../../../shared/tags'
-import {
-  isPlaceholderTitle,
-  isRewrittenUrl,
-  urlTitle,
-} from '../../../shared/url'
+import { isPlaceholderTitle } from '../../../shared/url'
 import { matchSite } from '../../lib/metadata/sites'
 
 export const mergeTags = (
@@ -110,51 +106,3 @@ export const isReplaceableTitle = (
   url: URL,
 ): boolean =>
   isPlaceholderTitle(title, rawUrl) || undecoratedTitle(title, url) !== null
-
-// True when the stored description is one the link's site gives every
-// page (Reddit's "Explore this post and more…"), which enrichment replaces.
-export const hasGenericDescription = (
-  description: string | undefined,
-  url: URL,
-): boolean => {
-  const isGeneric = matchSite(url)?.isGenericDescription
-  return !!description && !!isGeneric?.(description)
-}
-
-// Why re-enrichment would refresh a link, empty when it is already as good
-// as its site rule gives: a stand-in or decorated title, the site's generic
-// description, a redirect wrapper stored before wrappers were unwrapped, or
-// a field its site rule fills (resolve or fromUrl) that the link still
-// lacks. `url` is parseHttpUrl(link.url).
-export const reenrichReasons = (
-  link: Doc<'links'>,
-  url: URL,
-): Array<string> => {
-  const site = matchSite(url)
-  const reasons: Array<string> = []
-  // A title the site rule took from the URL is already the best it has
-  // when nothing better was read ("@fatlulus on Instagram").
-  if (
-    isPlaceholderTitle(link.title, link.url) &&
-    link.title.trim() !== urlTitle(url)
-  ) {
-    reasons.push('placeholder title')
-  }
-  if (undecoratedTitle(link.title, url) !== null) {
-    reasons.push(`decorated title (${site?.site})`)
-  }
-  if (hasGenericDescription(link.description, url)) {
-    reasons.push(`generic description (${site?.site})`)
-  }
-  if (isRewrittenUrl(link.url)) {
-    reasons.push('redirect wrapper')
-  }
-  if (site?.provides.description && !link.description) {
-    reasons.push(`no description (${site.site})`)
-  }
-  if (site?.provides.image && !link.image) {
-    reasons.push(`no image (${site.site})`)
-  }
-
-  return reasons
-}

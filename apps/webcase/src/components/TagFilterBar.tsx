@@ -87,7 +87,9 @@ export const TagFilterBar = ({
   }, [tags.length])
 
   // Bring the active filter into view: smoothly when the user picks one,
-  // at once when the tags arrive (a reload or cold open of `/?tag=…`).
+  // at once when the tags arrive (a reload or cold open of `/?tag=…`). Not
+  // on later changes to the tags, which would undo the user's own scroll.
+  const arrived = tags.length > 0
   const shownActiveRef = useRef<string | null | undefined>(undefined)
   useEffect(() => {
     const scroller = scrollerRef.current
@@ -99,7 +101,7 @@ export const TagFilterBar = ({
         : 'instant'
     shownActiveRef.current = active
     revealItem(scroller, item, behavior)
-  }, [active, tags])
+  }, [active, arrived])
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     const scroller = scrollerRef.current

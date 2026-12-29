@@ -29,7 +29,6 @@ export const hackerNews: Site = {
 
     return {
       domain: 'news.ycombinator.com',
-      provides: { description: true, image: false },
       resolve: async (getJson) => {
         const item = asRecord(
           await getJson(

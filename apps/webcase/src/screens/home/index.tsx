@@ -61,13 +61,14 @@ export const HomeScreen = ({ tag: tagParam, onTagChange }: HomeScreenProps) => {
     [links],
   )
   // An active tag nobody carries any more (its last link was deleted)
-  // stays visible, so the filter can still be seen and cleared.
+  // stays visible, so the filter can still be seen and cleared. That is only
+  // known once the links are here.
   const filterTags = useMemo<TagCount[]>(
     () =>
-      activeTag && !allTags.includes(activeTag)
+      links && activeTag && !allTags.includes(activeTag)
         ? [...tagCounts, { tag: activeTag, count: 0 }]
         : tagCounts,
-    [activeTag, allTags, tagCounts],
+    [links, activeTag, allTags, tagCounts],
   )
 
   // Typing stays responsive while a large list filters behind it.

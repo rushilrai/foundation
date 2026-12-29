@@ -6,20 +6,11 @@ import { internal } from '../../_generated/api'
 import type { Id } from '../../_generated/dataModel'
 import { action, internalAction, type ActionCtx } from '../../_generated/server'
 import { MAX_QUESTION_LENGTH } from '../../../shared/limits'
-import {
-  domainOf,
-  fallbackTitle,
-  isRewrittenUrl,
-  parseHttpUrl,
-} from '../../../shared/url'
+import { domainOf, fallbackTitle, parseHttpUrl } from '../../../shared/url'
 import { rateLimiter } from '../../configs/rateLimiter'
 import { readLink } from '../../lib/metadata/read'
 import { answerQuestion, suggestTags, summarizePage } from './ai'
-import {
-  hasGenericDescription,
-  isReplaceableTitle,
-  undecoratedTitle,
-} from './helpers'
+import { isReplaceableTitle, undecoratedTitle } from './helpers'
 import type { ExistingLink } from './queries'
 
 // Every action in this module runs in the Node runtime: page fetches pin
@@ -249,24 +240,20 @@ const deferSummary = async (
 }
 
 // Reads the link (readLink: its site rule, then the page), fills what the
-// link is still missing (a replaceable title, the description, the image,
-// its site's generic description), stores a redirect wrapper saved before
-// wrappers were unwrapped under its destination, then writes the
-// summary. A real title is never replaced. The model call is what the
-// global summary budget pays for, so only it waits when the budget is
-// spent; the metadata fills in regardless. `attempt` counts the waits so
-// far. A `refresh` (re-enrichment of a link that already has its summary)
-// writes a new summary only when the title or description changed.
+// link is still missing (a replaceable title, the description, the image),
+// then writes the summary. A real title is never replaced. The model call
+// is what the global summary budget pays for, so only it waits when the
+// budget is spent; the metadata fills in regardless. `attempt` counts the
+// waits so far.
 const runSummary = async (
   ctx: ActionCtx,
   linkId: Id<'links'>,
   attempt: number,
-  refresh: boolean,
 ): Promise<void> => {
-  let link = await ctx.runQuery(internal.modules.link.queries.getInternal, {
+  const saved = await ctx.runQuery(internal.modules.link.queries.getInternal, {
     linkId,
   })
-  if (!link) {
+  if (!saved) {
     return
   }
 
@@ -280,50 +267,35 @@ const runSummary = async (
     }
   }
 
-  const parsed = parseHttpUrl(link.url)
+  const parsed = parseHttpUrl(saved.url)
   const result = parsed ? await readLink(parsed) : null
   const read = result && 'link' in result ? result.link : undefined
+  const metadata = read?.metadata
   // A decorated title keeps its own words without the decoration (it is
   // the user's title); a stand-in takes the page's own, else at least the
   // fallback title in place of a raw URL (Pocket often saved the URL as
   // the title).
-  const fallback = parsed ? fallbackTitle(parsed) : undefined
   const title =
-    parsed && isReplaceableTitle(link.title, link.url, parsed)
-      ? undecoratedTitle(link.title, parsed) ||
-        pageTitle(read?.metadata.title) ||
-        (link.title !== fallback ? fallback : undefined)
+    parsed && isReplaceableTitle(saved.title, saved.url, parsed)
+      ? undecoratedTitle(saved.title, parsed) ||
+        pageTitle(metadata?.title) ||
+        fallbackTitle(parsed)
       : undefined
-  const replaceDescription =
-    !!parsed && hasGenericDescription(link.description, parsed)
-  const url = parsed && isRewrittenUrl(link.url) ? parsed.href : undefined
 
   // When the link was read, its final host (or its site's own domain) is
   // where the link lives (a Maps short link is Google's), and what was
   // read fills the gaps. When it was not, the saved URL's own host stays.
-  const { changed } =
-    read || title || replaceDescription || url
-      ? await ctx.runMutation(
-          internal.modules.link.mutations.applyMetadataInternal,
-          {
-            linkId,
-            url,
-            domain: read?.domain,
-            title,
-            description: read?.metadata.description,
-            image: read?.metadata.image,
-            replaceDescription,
-          },
-        )
-      : { changed: false }
-
-  if (refresh && !changed && link.summary) {
-    // Nothing the summary reads is new: keep it, and clear the queue mark.
-    await ctx.runMutation(internal.modules.link.mutations.setSummaryInternal, {
+  const link = await ctx.runMutation(
+    internal.modules.link.mutations.applyMetadataInternal,
+    {
       linkId,
-      summary: link.summary,
-      summaryStatus: link.summaryStatus === 'failed' ? 'failed' : 'ready',
-    })
+      domain: read?.domain,
+      title,
+      description: metadata?.description,
+      image: metadata?.image,
+    },
+  )
+  if (!link) {
     return
   }
 
@@ -333,30 +305,22 @@ const runSummary = async (
     return
   }
 
-  link =
-    (await ctx.runQuery(internal.modules.link.queries.getInternal, {
-      linkId,
-    })) ?? link
-
-  const metadata = read?.metadata
   const summary = await summarizePage(
     {
       url: link.url,
       domain: link.domain,
       title: link.title,
       pageTitle: metadata?.title,
-      description: link.description ?? metadata?.description,
+      description: link.description,
       text: metadata?.text,
     },
     link.userId,
   )
 
-  // A refresh whose model call failed keeps the summary the link had.
-  const kept = refresh && !summary ? link.summary : undefined
   await ctx.runMutation(internal.modules.link.mutations.setSummaryInternal, {
     linkId,
-    summary: summary ?? kept,
-    summaryStatus: summary || kept ? 'ready' : 'failed',
+    summary: summary ?? undefined,
+    summaryStatus: summary ? 'ready' : 'failed',
   })
 }
 
@@ -365,21 +329,13 @@ const runSummary = async (
 // gets its title, description and image here; every link gets its summary.
 export const enrich = internalAction({
   // `attempt`: how many times the summary has waited for the global budget.
-  // `refresh`: re-enrichment of a link saved earlier (mutations.reenrichInternal).
-  args: {
-    linkId: v.id('links'),
-    attempt: v.optional(v.number()),
-    refresh: v.optional(v.boolean()),
-  },
+  args: { linkId: v.id('links'), attempt: v.optional(v.number()) },
   handler: async (ctx, args): Promise<void> => {
     try {
-      await runSummary(ctx, args.linkId, args.attempt ?? 0, !!args.refresh)
+      await runSummary(ctx, args.linkId, args.attempt ?? 0)
     } catch (error) {
       console.error('[enrich] Error', error)
-      // A refresh never costs a link the summary it already had.
-      if (!args.refresh) {
-        await markFailed(ctx, args.linkId)
-      }
+      await markFailed(ctx, args.linkId)
     }
   },
 })
