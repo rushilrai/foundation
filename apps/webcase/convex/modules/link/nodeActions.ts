@@ -9,6 +9,7 @@ import { MAX_QUESTION_LENGTH } from '../../../shared/limits'
 import { domainOf, fallbackTitle, parseHttpUrl } from '../../../shared/url'
 import { rateLimiter } from '../../configs/rateLimiter'
 import { readLink } from '../../lib/metadata/read'
+import { getActionUserId } from '../user/helpers'
 import { answerQuestion, suggestTags, summarizePage } from './ai'
 import { isReplaceableTitle, undecoratedTitle } from './helpers'
 import type { ExistingLink } from './queries'
@@ -50,9 +51,7 @@ export const preview = action({
     | { preview: LinkPreview }
     | { error: 'UNAUTHORIZED' | 'INVALID_URL' | 'RATE_LIMITED' }
   > => {
-    const userId = await ctx.runQuery(
-      internal.modules.user.queries.currentUserIdInternal,
-    )
+    const userId = await getActionUserId(ctx)
     if (!userId) {
       return { error: 'UNAUTHORIZED' }
     }
@@ -146,9 +145,7 @@ export const ask = action({
           | 'AI_UNAVAILABLE'
       }
   > => {
-    const userId = await ctx.runQuery(
-      internal.modules.user.queries.currentUserIdInternal,
-    )
+    const userId = await getActionUserId(ctx)
     if (!userId) {
       return { error: 'UNAUTHORIZED' }
     }

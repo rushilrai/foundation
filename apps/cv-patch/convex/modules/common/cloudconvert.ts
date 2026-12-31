@@ -3,14 +3,14 @@
 import CloudConvert from 'cloudconvert'
 
 import type { Id } from '../../_generated/dataModel'
-import type { ActionCtx } from '../../_generated/server'
+import { env, type ActionCtx } from '../../_generated/server'
 
 let client: CloudConvert | null = null
 
 function getClient(): CloudConvert {
   if (client) return client
 
-  const apiKey = process.env.CLOUDCONVERT_API_KEY
+  const apiKey = env.CLOUDCONVERT_API_KEY
   if (!apiKey) {
     throw new Error('CLOUDCONVERT_API_KEY environment variable is not set')
   }

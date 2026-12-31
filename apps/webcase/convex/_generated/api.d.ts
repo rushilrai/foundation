@@ -33,6 +33,7 @@ import type * as modules_link_helpers from "../modules/link/helpers.js";
 import type * as modules_link_mutations from "../modules/link/mutations.js";
 import type * as modules_link_nodeActions from "../modules/link/nodeActions.js";
 import type * as modules_link_queries from "../modules/link/queries.js";
+import type * as modules_user_helpers from "../modules/user/helpers.js";
 import type * as modules_user_mutations from "../modules/user/mutations.js";
 import type * as modules_user_queries from "../modules/user/queries.js";
 
@@ -68,6 +69,7 @@ declare const fullApi: ApiFromModules<{
   "modules/link/mutations": typeof modules_link_mutations;
   "modules/link/nodeActions": typeof modules_link_nodeActions;
   "modules/link/queries": typeof modules_link_queries;
+  "modules/user/helpers": typeof modules_user_helpers;
   "modules/user/mutations": typeof modules_user_mutations;
   "modules/user/queries": typeof modules_user_queries;
 }>;

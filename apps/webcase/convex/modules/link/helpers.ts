@@ -27,7 +27,7 @@ export const getOwned = async (
   userId: Id<'users'>,
   linkId: Id<'links'>,
 ): Promise<Doc<'links'> | null> => {
-  const link = await ctx.db.get(linkId)
+  const link = await ctx.db.get('links', linkId)
 
   return link && link.userId === userId ? link : null
 }
@@ -37,6 +37,8 @@ export const getUserLinks = async (
   ctx: QueryCtx,
   userId: Id<'users'>,
 ): Promise<Array<Doc<'links'>>> =>
+  // A library holds at most MAX_LINKS_PER_USER links, set to fit the limits.
+  // oxlint-disable-next-line @convex-dev/no-collect-in-query
   await ctx.db
     .query('links')
     .withIndex('by_user_savedAt', (q) => q.eq('userId', userId))
@@ -71,7 +73,9 @@ export const changeLinkCount = async (
 ): Promise<void> => {
   const row = await getLinkCountRow(ctx, userId)
   if (row) {
-    await ctx.db.patch(row._id, { count: Math.max(0, row.count + delta) })
+    await ctx.db.patch('linkCounts', row._id, {
+      count: Math.max(0, row.count + delta),
+    })
     return
   }
 

@@ -1,5 +1,8 @@
 {
   "node": {
     "nodeVersion": "26"
+  },
+  "aiFiles": {
+    "enabled": false
   }
 }

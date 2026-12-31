@@ -93,7 +93,7 @@ export const updateExtractedContent = internalMutation({
     errorMessage: v.optional(v.string()),
   },
   handler: async (ctx, args): Promise<void> => {
-    await ctx.db.patch(args.resumeId, {
+    await ctx.db.patch('resumes', args.resumeId, {
       data: args.data,
       rawText: args.rawText,
       status: args.status,
@@ -110,7 +110,7 @@ export const updatePdfFileId = internalMutation({
     pdfFileId: v.nullable(v.id('_storage')),
   },
   handler: async (ctx, args): Promise<void> => {
-    await ctx.db.patch(args.resumeId, {
+    await ctx.db.patch('resumes', args.resumeId, {
       // Null when the conversion failed, which must not lose an earlier PDF.
       ...(args.pdfFileId && { pdfFileId: args.pdfFileId }),
       pdfFailed: args.pdfFileId === null,
@@ -145,7 +145,7 @@ export const updateData = mutation({
     }
 
     try {
-      await ctx.db.patch(args.resumeId, {
+      await ctx.db.patch('resumes', args.resumeId, {
         data: args.data,
         updatedAt: Date.now(),
       })

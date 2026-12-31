@@ -11,8 +11,9 @@
     "dev": "turbo dev",
     "lint": "turbo lint",
     "typecheck": "turbo typecheck",
-    "format": "turbo format && prettier --write \"./*.{js,cjs,mjs,json,md,yml,yaml}\"",
-    "format:check": "turbo check && prettier --check \"./*.{js,cjs,mjs,json,md,yml,yaml}\""
+    "test": "turbo test",
+    "format": "turbo format && prettier --write \"./*.{js,cjs,mjs,json,md,yml,yaml}\" \".github/**/*.yml\" \"docs/**/*.md\"",
+    "format:check": "turbo check && prettier --check \"./*.{js,cjs,mjs,json,md,yml,yaml}\" \".github/**/*.yml\" \"docs/**/*.md\""
   },
   "keywords": [],
   "author": "Rushil Rai",
@@ -30,6 +31,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@convex-dev/eslint-plugin": "^6.0.1",
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
     "@types/node": "^26.6.12",
     "oxlint": "^1.100.0",

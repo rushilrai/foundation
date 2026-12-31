@@ -9,7 +9,7 @@
     "serve": "vite preview",
     "test": "vitest run",
     "lint": "oxlint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p convex/tsconfig.json",
     "format": "prettier --write .",
     "check": "prettier --check .",
     "render:template": "node scripts/render-template.mjs",

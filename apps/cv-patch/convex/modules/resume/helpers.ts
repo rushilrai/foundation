@@ -7,7 +7,7 @@ export const getById = async (
   ctx: QueryCtx | MutationCtx,
   resumeId: Id<'resumes'>,
 ) => {
-  const resume = await ctx.db.get(resumeId)
+  const resume = await ctx.db.get('resumes', resumeId)
 
   if (!resume || resume.deleted) {
     return null
@@ -41,6 +41,9 @@ export const getUserResumes = async (
   ctx: QueryCtx | MutationCtx,
   userId: Id<'users'>,
 ) => {
+  // The resumes one person uploaded by hand: far too few to reach the read
+  // limits.
+  // oxlint-disable-next-line @convex-dev/no-collect-in-query
   const resumes = await ctx.db
     .query('resumes')
     .withIndex('by_userId_deleted', (q) =>

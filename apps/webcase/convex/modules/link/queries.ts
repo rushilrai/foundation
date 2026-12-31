@@ -25,7 +25,7 @@ export const list = query({
 export const getInternal = internalQuery({
   args: { linkId: v.id('links') },
   handler: async (ctx, args): Promise<Doc<'links'> | null> =>
-    await ctx.db.get(args.linkId),
+    await ctx.db.get('links', args.linkId),
 })
 
 export type ExistingLink = { linkId: Id<'links'>; tags: Array<string> }

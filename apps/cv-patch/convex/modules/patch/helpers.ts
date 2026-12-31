@@ -7,7 +7,7 @@ export const getById = async (
   ctx: QueryCtx | MutationCtx,
   patchId: Id<'patches'>,
 ) => {
-  const patch = await ctx.db.get(patchId)
+  const patch = await ctx.db.get('patches', patchId)
 
   if (!patch || patch.deleted) {
     return null
@@ -41,6 +41,9 @@ export const getPatchesForResume = async (
   ctx: QueryCtx | MutationCtx,
   resumeId: Id<'resumes'>,
 ) => {
+  // One person's patches of one resume, each asked for by hand: far too few
+  // to reach the read limits.
+  // oxlint-disable-next-line @convex-dev/no-collect-in-query
   const patches = await ctx.db
     .query('patches')
     .withIndex('by_resumeId_deleted', (q) =>

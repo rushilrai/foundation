@@ -54,9 +54,9 @@ describe('extractResumeData', () => {
 })
 
 describe.each([
-  ['resume', convertResumeToPdf, updateResumePdf, 'resumeId'],
-  ['patch', convertPatchToPdf, updatePatchPdf, 'patchId'],
-])('%s PDF conversion', (_name, convert, update, idArg) => {
+  ['resumes', convertResumeToPdf, updateResumePdf, 'resumeId'],
+  ['patches', convertPatchToPdf, updatePatchPdf, 'patchId'],
+])('%s PDF conversion', (table, convert, update, idArg) => {
   // Runs the conversion and the write it asks for, and returns that write.
   const run = async () => {
     const patch = vi.fn()
@@ -74,14 +74,18 @@ describe.each([
   it('stores a failure without dropping an earlier PDF', async () => {
     vi.mocked(convertDocxToPdf).mockRejectedValue(new Error('quota'))
     expect(await run()).toEqual([
-      ['id', { pdfFailed: true, updatedAt: expect.any(Number) }],
+      [table, 'id', { pdfFailed: true, updatedAt: expect.any(Number) }],
     ])
   })
 
   it('clears the failure once it works', async () => {
     vi.mocked(convertDocxToPdf).mockResolvedValue('pdf' as never)
     expect(await run()).toEqual([
-      ['id', expect.objectContaining({ pdfFileId: 'pdf', pdfFailed: false })],
+      [
+        table,
+        'id',
+        expect.objectContaining({ pdfFileId: 'pdf', pdfFailed: false }),
+      ],
     ])
   })
 })

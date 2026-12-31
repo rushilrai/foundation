@@ -23,7 +23,7 @@ export const currentUser = query({
   },
 })
 
-// getAuthUserId for actions, whose `ctx` its types don't accept.
+// For actions, through getActionUserId (helpers.ts).
 export const currentUserIdInternal = internalQuery({
   args: {},
   handler: async (ctx): Promise<Id<'users'> | null> => await getAuthUserId(ctx),

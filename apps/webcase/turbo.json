@@ -3,7 +3,10 @@
   "extends": ["//"],
   "tasks": {
     "build": {
-      "outputs": [".output/**", ".vercel/output/**"]
+      "outputs": [".output/**", ".vercel/output/**"],
+      // Turbo strips a variable not listed here, and the build still passes,
+      // without a URL in it. See apps/cv-patch/turbo.json.
+      "env": ["VITE_CONVEX_URL"]
     }
   }
 }

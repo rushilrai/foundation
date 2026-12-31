@@ -1,14 +1,63 @@
 {
   "$schema": "../../node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript"],
-  "categories": {
-    "correctness": "error"
-  },
+  "extends": ["../../.oxlintrc.json"],
   "overrides": [
     {
-      "files": ["**/*.{ts,tsx}"],
+      "files": ["convex/**/*.ts"],
       "rules": {
-        "typescript/no-explicit-any": "error"
+        "@convex-dev/require-access-control": [
+          "error",
+          {
+            "pattern": "^(getAuthUserId|get\\w*ByIdWithAuth)$"
+          }
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "property": "getUserIdentity",
+            "message": "Use getAuthUserId(ctx). An identity's subject is the session's id, not the user's, and its token still works for up to an hour after the session is revoked."
+          }
+        ]
+      }
+    },
+    {
+      "files": ["shared/**"],
+      "rules": {
+        "typescript/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/**", "@convex/**", "**/src/**", "**/convex/**"],
+                "message": "shared/ runs in the browser and in Convex, so it imports nothing from either."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/**"],
+      "excludeFiles": ["src/__tests__/**"],
+      "rules": {
+        "typescript/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@convex/**",
+                  "!@convex/_generated/**",
+                  "**/convex/modules/**",
+                  "**/convex/lib/**",
+                  "**/convex/configs/**"
+                ],
+                "allowTypeImports": true,
+                "message": "Server code would ship to the browser. Import its types with `import type`, call it through `api`, or move a rule both sides need to shared/."
+              }
+            ]
+          }
+        ]
       }
     }
   ],
