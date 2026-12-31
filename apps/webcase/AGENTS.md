@@ -1,10 +1,10 @@
 # apps/webcase
 
-A personal library of saved links, used mostly on a phone as an installed web app. Sign-up is open and each person sees only their own links.
+A personal library of saved links, used mostly on a phone as an installed web app. Used by the owner and a person or two; sign-up is open, and each person sees only their own links.
 
 ## Decisions
 
-- **There is no test runner, by choice.** Don't add one. Check a change in the running app, and say how in the PR.
+- **There is no test runner, by choice.** Don't add one. Check a change in the running app.
 - **Nothing waits for the network before it moves.** No route has a loader or a `beforeLoad` that calls the server, so a filter tap, the save sheet and Back are instant. Keep it that way.
 - **Never focus a text field by itself on a touch screen.** The keyboard comes up only when a field is tapped. Ask `isTouchScreen` in `src/lib/touch.ts`.
 - **Don't rebuild `TagPicker` on Base UI's Combobox.** It loses the focus and keyboard behaviour tuned for phones.

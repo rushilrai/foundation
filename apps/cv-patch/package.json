@@ -47,8 +47,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@convex-dev/eslint-plugin": "^6.0.1",
-    "@foundation/lint": "workspace:*",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

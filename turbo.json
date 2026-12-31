@@ -2,6 +2,8 @@
   "$schema": "https://turbo.build/schema.json",
   "globalDependencies": [
     "package.json",
+    ".oxlintrc.json",
+    "packages/lint/*.ts",
     "tsconfig.base.json",
     "prettier.config.base.mjs",
     ".github/workflows/ci.yml"
@@ -13,7 +15,6 @@
       "outputs": ["dist/**", ".output/**"]
     },
     "lint": {
-      "dependsOn": ["^lint"],
       "outputs": []
     },
     "test": {

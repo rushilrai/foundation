@@ -1,0 +1,39 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript"],
+  "jsPlugins": [
+    "./packages/lint/require-suppression-reason.ts",
+    "@convex-dev/eslint-plugin"
+  ],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "foundation/require-suppression-reason": "error",
+    "typescript/no-explicit-any": "error"
+  },
+  "overrides": [
+    {
+      "files": ["**/convex/**/*.ts"],
+      "rules": {
+        "@convex-dev/explicit-table-ids": "error",
+        "@convex-dev/import-wrong-runtime": "error",
+        "@convex-dev/no-collect-in-query": "warn",
+        "@convex-dev/no-duplicate-indexes": "error",
+        "@convex-dev/no-filter-in-query": "error",
+        "@convex-dev/no-old-registered-function-syntax": "error",
+        "@convex-dev/no-process-env": "error",
+        "@convex-dev/no-schema-import-cycle": "error",
+        "@convex-dev/no-time-or-random-in-queries": "error",
+        "@convex-dev/no-top-of-hour-crons": "error",
+        "@convex-dev/require-args-validator": "error"
+      }
+    },
+    {
+      "files": ["**/convex/**/nodeActions.ts"],
+      "rules": {
+        "@convex-dev/import-wrong-runtime": "off"
+      }
+    }
+  ]
+}

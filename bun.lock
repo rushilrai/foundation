@@ -5,6 +5,7 @@
     "": {
       "name": "foundation",
       "devDependencies": {
+        "@convex-dev/eslint-plugin": "^6.0.1",
         "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
         "@types/node": "^26.6.12",
         "oxlint": "^1.100.0",
@@ -47,8 +48,6 @@
         "zod": "^4.6.7",
       },
       "devDependencies": {
-        "@convex-dev/eslint-plugin": "^6.0.1",
-        "@foundation/lint": "workspace:*",
         "@types/node": "^26.6.12",
         "@types/react": "^19.3.4",
         "@types/react-dom": "^19.3.0",
@@ -71,7 +70,6 @@
       },
       "devDependencies": {
         "@astrojs/ts-content-mapper": "^0.2.1",
-        "@foundation/lint": "workspace:*",
         "@tailwindcss/vite": "^4.3.5",
         "daisyui": "^5.8.3",
         "tailwindcss": "^4.3.5",
@@ -110,8 +108,6 @@
         "zod": "^4.6.7",
       },
       "devDependencies": {
-        "@convex-dev/eslint-plugin": "^6.0.1",
-        "@foundation/lint": "workspace:*",
         "@types/node": "^26.6.12",
         "@types/react": "^19.3.4",
         "@types/react-dom": "^19.3.0",

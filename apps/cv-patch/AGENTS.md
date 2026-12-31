@@ -1,6 +1,6 @@
 # apps/cv-patch
 
-Upload a resume, edit what was read from it, paste a job, get it rewritten for that job, download it.
+Upload a resume, edit what was read from it, paste a job, get it rewritten for that job, download it. Used by the owner and a person or two; sign-up is open.
 
 ## Decisions
 
