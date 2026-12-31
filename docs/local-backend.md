@@ -21,6 +21,8 @@ END
 npx convex dev
 ```
 
+Run one app at a time: `convex init` fails while another local backend is on port 3210. If one was left behind, `lsof -ti :3210` finds it.
+
 This makes a local deployment, writes its URL to `.env.local`, and keeps its data in `.convex/`. Git ignores both. It also rewrites `convex/_generated`: commit that if a function file was added or a variable declared.
 
 In a second terminal, `bun run dev` opens the app on `http://localhost:3000`.
