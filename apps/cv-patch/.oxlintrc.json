@@ -1,14 +1,96 @@
 {
   "$schema": "../../node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript"],
+  "jsPlugins": [
+    "@convex-dev/eslint-plugin",
+    "@foundation/lint/require-suppression-reason"
+  ],
   "categories": {
     "correctness": "error"
+  },
+  "rules": {
+    "foundation/require-suppression-reason": "error"
   },
   "overrides": [
     {
       "files": ["**/*.{ts,tsx}"],
       "rules": {
         "typescript/no-explicit-any": "error"
+      }
+    },
+    {
+      "files": ["convex/**/*.ts"],
+      "rules": {
+        "@convex-dev/explicit-table-ids": "error",
+        "@convex-dev/import-wrong-runtime": "error",
+        "@convex-dev/no-collect-in-query": "error",
+        "@convex-dev/no-duplicate-indexes": "error",
+        "@convex-dev/no-filter-in-query": "error",
+        "@convex-dev/no-old-registered-function-syntax": "error",
+        "@convex-dev/no-process-env": "error",
+        "@convex-dev/no-schema-import-cycle": "error",
+        "@convex-dev/no-time-or-random-in-queries": "error",
+        "@convex-dev/no-top-of-hour-crons": "error",
+        "@convex-dev/require-access-control": [
+          "error",
+          {
+            "pattern": "^(getAuthUserId|get\\w*ByIdWithAuth)$"
+          }
+        ],
+        "@convex-dev/require-args-validator": "error",
+        "no-restricted-properties": [
+          "error",
+          {
+            "property": "getUserIdentity",
+            "message": "Use getAuthUserId(ctx). An identity's subject is the session's id, not the user's, and its token still works for up to an hour after the session is revoked."
+          }
+        ]
+      }
+    },
+    {
+      "files": ["convex/**/nodeActions.ts"],
+      "rules": {
+        "@convex-dev/import-wrong-runtime": "off"
+      }
+    },
+    {
+      "files": ["shared/**"],
+      "rules": {
+        "typescript/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/**", "@convex/**", "**/src/**", "**/convex/**"],
+                "message": "shared/ runs in the browser and in Convex, so it imports nothing from either."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/**"],
+      "excludeFiles": ["src/__tests__/**"],
+      "rules": {
+        "typescript/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@convex/**",
+                  "!@convex/_generated/**",
+                  "**/convex/modules/**",
+                  "**/convex/lib/**",
+                  "**/convex/configs/**"
+                ],
+                "allowTypeImports": true,
+                "message": "Server code would ship to the browser. Import its types with `import type`, call it through `api`, or move a rule both sides need to shared/."
+              }
+            ]
+          }
+        ]
       }
     }
   ],

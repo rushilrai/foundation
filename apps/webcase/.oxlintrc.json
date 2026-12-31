@@ -1,14 +1,162 @@
 {
   "$schema": "../../node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript"],
+  "jsPlugins": [
+    "@convex-dev/eslint-plugin",
+    "@foundation/lint/require-suppression-reason"
+  ],
   "categories": {
     "correctness": "error"
+  },
+  "rules": {
+    "foundation/require-suppression-reason": "error"
   },
   "overrides": [
     {
       "files": ["**/*.{ts,tsx}"],
       "rules": {
         "typescript/no-explicit-any": "error"
+      }
+    },
+    {
+      "files": ["convex/**/*.ts"],
+      "rules": {
+        "@convex-dev/explicit-table-ids": "error",
+        "@convex-dev/import-wrong-runtime": "error",
+        "@convex-dev/no-collect-in-query": "error",
+        "@convex-dev/no-duplicate-indexes": "error",
+        "@convex-dev/no-filter-in-query": "error",
+        "@convex-dev/no-old-registered-function-syntax": "error",
+        "@convex-dev/no-process-env": "error",
+        "@convex-dev/no-schema-import-cycle": "error",
+        "@convex-dev/no-time-or-random-in-queries": "error",
+        "@convex-dev/no-top-of-hour-crons": "error",
+        "@convex-dev/require-access-control": [
+          "error",
+          {
+            "pattern": "^(getAuthUserId|getActionUserId)$"
+          }
+        ],
+        "@convex-dev/require-args-validator": "error",
+        "no-restricted-properties": [
+          "error",
+          {
+            "property": "getUserIdentity",
+            "message": "Use getAuthUserId(ctx). An identity's subject is the session's id, not the user's, and its token still works for up to an hour after the session is revoked."
+          }
+        ]
+      }
+    },
+    {
+      "files": ["convex/**/nodeActions.ts", "convex/lib/metadata/read.ts"],
+      "rules": {
+        "@convex-dev/import-wrong-runtime": "off"
+      }
+    },
+    {
+      "files": ["shared/**"],
+      "rules": {
+        "typescript/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/**", "@convex/**", "**/src/**", "**/convex/**"],
+                "message": "shared/ runs in the browser and in Convex, so it imports nothing from either."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/**"],
+      "rules": {
+        "typescript/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@convex/**",
+                  "!@convex/_generated/**",
+                  "**/convex/modules/**",
+                  "**/convex/lib/**",
+                  "**/convex/configs/**"
+                ],
+                "allowTypeImports": true,
+                "message": "Server code would ship to the browser. Import its types with `import type`, call it through `api`, or move a rule both sides need to shared/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/components/**", "src/hooks/**", "src/lib/**"],
+      "rules": {
+        "typescript/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@convex/**",
+                  "!@convex/_generated/**",
+                  "**/convex/modules/**",
+                  "**/convex/lib/**",
+                  "**/convex/configs/**"
+                ],
+                "allowTypeImports": true,
+                "message": "Server code would ship to the browser. Import its types with `import type`, call it through `api`, or move a rule both sides need to shared/."
+              },
+              {
+                "group": ["@/modules/**", "@/screens/**"],
+                "message": "This is code any module may use, so it knows none of them. Move the file into the module it reads, or take what it needs as props or arguments."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["convex/**"],
+      "excludeFiles": ["convex/lib/metadata/fetch.ts"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fetch",
+            "message": "Links come from users, so go through fetchPage, fetchJson or locateRedirect in lib/metadata/fetch.ts: they refuse private addresses and check every redirect."
+          }
+        ],
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "node:http",
+                "message": "Use fetchPage, fetchJson or locateRedirect in lib/metadata/fetch.ts: they refuse private addresses and check every redirect."
+              },
+              {
+                "name": "node:https",
+                "message": "Use fetchPage, fetchJson or locateRedirect in lib/metadata/fetch.ts: they refuse private addresses and check every redirect."
+              },
+              {
+                "name": "http",
+                "message": "Use fetchPage, fetchJson or locateRedirect in lib/metadata/fetch.ts: they refuse private addresses and check every redirect."
+              },
+              {
+                "name": "https",
+                "message": "Use fetchPage, fetchJson or locateRedirect in lib/metadata/fetch.ts: they refuse private addresses and check every redirect."
+              },
+              {
+                "name": "undici",
+                "message": "Use fetchPage, fetchJson or locateRedirect in lib/metadata/fetch.ts: they refuse private addresses and check every redirect."
+              }
+            ]
+          }
+        ]
       }
     }
   ],

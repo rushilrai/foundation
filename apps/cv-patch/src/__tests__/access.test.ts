@@ -40,7 +40,7 @@ async function run(fn: unknown, args: object, subject: string | null) {
     auth: { getUserIdentity: async () => subject && { subject } },
     runQuery: async (_getSession: unknown, args: { sessionId: string }) =>
       sessions[args.sessionId] ?? null,
-    db: { get: async (id: string) => docs[id] ?? null },
+    db: { get: async (_table: string, id: string) => docs[id] ?? null },
     storage: { getUrl },
   }
   const { _handler } = fn as {

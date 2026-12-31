@@ -1,8 +1,12 @@
 {
   "$schema": "../../node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript"],
+  "jsPlugins": ["@foundation/lint/require-suppression-reason"],
   "categories": {
     "correctness": "error"
+  },
+  "rules": {
+    "foundation/require-suppression-reason": "error"
   },
   "overrides": [
     {

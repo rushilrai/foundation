@@ -12,6 +12,8 @@ const app = defineApp({
     SENDER_EMAIL: v.string(),
     SENDER_NAME: v.string(),
     SITE_URL: v.string(),
+    // Only the PDF needs it: without it the DOCX still works.
+    CLOUDCONVERT_API_KEY: v.optional(v.string()),
   },
 })
 app.use(auth)

@@ -96,7 +96,7 @@ export const create = mutation({
     if (existing) {
       const merged = mergeTags(existing.tags, tags)
       if (merged.length !== existing.tags.length) {
-        await ctx.db.patch(existing._id, { tags: merged })
+        await ctx.db.patch('links', existing._id, { tags: merged })
       }
       return { linkId: existing._id, duplicate: true }
     }
@@ -153,7 +153,7 @@ export const updateTags = mutation({
       return { error: 'NOT_FOUND' }
     }
 
-    await ctx.db.patch(link._id, { tags: normalizeTags(args.tags) })
+    await ctx.db.patch('links', link._id, { tags: normalizeTags(args.tags) })
 
     return { success: true }
   },
@@ -175,7 +175,7 @@ export const remove = mutation({
       return { error: 'NOT_FOUND' }
     }
 
-    await ctx.db.delete(link._id)
+    await ctx.db.delete('links', link._id)
     await changeLinkCount(ctx, userId, -1)
 
     return { success: true }
@@ -219,7 +219,7 @@ export const retrySummary = mutation({
       return { error: 'RATE_LIMITED' }
     }
 
-    await ctx.db.patch(link._id, {
+    await ctx.db.patch('links', link._id, {
       summaryStatus: 'pending',
       summaryDueAt: now,
     })
@@ -365,7 +365,7 @@ export const applyMetadataInternal = internalMutation({
     image: v.optional(v.string()),
   },
   handler: async (ctx, args): Promise<Doc<'links'> | null> => {
-    const link = await ctx.db.get(args.linkId)
+    const link = await ctx.db.get('links', args.linkId)
     if (!link) {
       return null
     }
@@ -376,7 +376,7 @@ export const applyMetadataInternal = internalMutation({
       description: link.description ?? args.description,
       image: link.image ?? args.image,
     }
-    await ctx.db.patch(link._id, patch)
+    await ctx.db.patch('links', link._id, patch)
 
     return { ...link, ...patch }
   },
@@ -388,12 +388,12 @@ export const applyMetadataInternal = internalMutation({
 export const deferSummaryInternal = internalMutation({
   args: { linkId: v.id('links'), dueAt: v.number(), attempt: v.number() },
   handler: async (ctx, args): Promise<void> => {
-    const link = await ctx.db.get(args.linkId)
+    const link = await ctx.db.get('links', args.linkId)
     if (!link) {
       return
     }
 
-    await ctx.db.patch(link._id, { summaryDueAt: args.dueAt })
+    await ctx.db.patch('links', link._id, { summaryDueAt: args.dueAt })
     await ctx.scheduler.runAt(
       args.dueAt,
       internal.modules.link.nodeActions.enrich,
@@ -409,12 +409,12 @@ export const setSummaryInternal = internalMutation({
     summaryStatus: v.union(v.literal('ready'), v.literal('failed')),
   },
   handler: async (ctx, args): Promise<void> => {
-    const link = await ctx.db.get(args.linkId)
+    const link = await ctx.db.get('links', args.linkId)
     if (!link) {
       return
     }
 
-    await ctx.db.patch(link._id, {
+    await ctx.db.patch('links', link._id, {
       summary: args.summary,
       summaryStatus: args.summaryStatus,
       summaryDueAt: undefined,

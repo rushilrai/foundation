@@ -81,7 +81,7 @@ export const updatePdfFileId = internalMutation({
     pdfFileId: v.nullable(v.id('_storage')),
   },
   handler: async (ctx, args): Promise<void> => {
-    await ctx.db.patch(args.patchId, {
+    await ctx.db.patch('patches', args.patchId, {
       // Null when the conversion failed, which must not lose an earlier PDF.
       ...(args.pdfFileId && { pdfFileId: args.pdfFileId }),
       pdfFailed: args.pdfFileId === null,
@@ -96,7 +96,7 @@ export const updateStreamingText = internalMutation({
     streamingText: v.string(),
   },
   handler: async (ctx, args): Promise<void> => {
-    await ctx.db.patch(args.patchId, {
+    await ctx.db.patch('patches', args.patchId, {
       streamingText: args.streamingText,
     })
   },
@@ -112,7 +112,7 @@ export const updateGeneratedContent = internalMutation({
     errorMessage: v.optional(v.string()),
   },
   handler: async (ctx, args): Promise<void> => {
-    await ctx.db.patch(args.patchId, {
+    await ctx.db.patch('patches', args.patchId, {
       streamingText: null,
       patchedFileId: args.patchedFileId,
       data: args.data,

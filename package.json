@@ -11,8 +11,9 @@
     "dev": "turbo dev",
     "lint": "turbo lint",
     "typecheck": "turbo typecheck",
-    "format": "turbo format && prettier --write \"./*.{js,cjs,mjs,json,md,yml,yaml}\"",
-    "format:check": "turbo check && prettier --check \"./*.{js,cjs,mjs,json,md,yml,yaml}\""
+    "test": "turbo test",
+    "format": "turbo format && prettier --write \"./*.{js,cjs,mjs,json,md,yml,yaml}\" \".github/**/*.yml\" \"docs/**/*.md\"",
+    "format:check": "turbo check && prettier --check \"./*.{js,cjs,mjs,json,md,yml,yaml}\" \".github/**/*.yml\" \"docs/**/*.md\""
   },
   "keywords": [],
   "author": "Rushil Rai",

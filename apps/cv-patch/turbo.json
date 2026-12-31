@@ -4,6 +4,8 @@
   "tasks": {
     "build": {
       "outputs": [".output/**", ".vercel/output/**"],
+      // `convex deploy` passes the URL to the build. Turbo strips a variable not
+      // listed here, and the build still passes, without a URL in it.
       "env": ["VITE_CONVEX_URL"]
     }
   }
