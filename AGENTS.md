@@ -30,7 +30,7 @@ Do not add a sentence here. Ask what would have caught it, and build that: a typ
 
 ## What the code cannot tell you
 
-- `main` is production. Merging into it deploys the three sites and both Convex backends. Only the owner does that. Never run `convex deploy`, or anything with `--prod`.
+- `main` is production. Merging into it deploys the three sites and both Convex backends. Never run `convex deploy`, or anything with `--prod`.
 - This repo is public. Never write an account, a team, a person, an email or a key into it, or into a PR.
 - cv-patch and webcase have no previews, on purpose: the owner wants none, and a preview build fails because the Convex deploy key exists for production only.
 - Sign-in is email and password on purpose. The owner wants no Google sign-in and no hosted sign-in service.
@@ -46,6 +46,7 @@ Do not add a sentence here. Ask what would have caught it, and build that: a typ
 
 - Work on a short branch and open a PR into `main`. Say in it what you ran.
 - CI is the gate: typecheck, lint, tests and a build for what the change reaches, and the format check.
+- An agent may merge a small change once CI is green, and that deploys it. A larger change, or one that needs a production setting changed by hand, or one that deletes or reshapes stored data, waits for the owner.
 - Commit messages: `<app>: <what changed>` in lower case, such as `webcase: save shared links whole`. A change to the whole repo has no prefix.
 
 ## Adding a small tool
