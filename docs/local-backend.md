@@ -39,7 +39,7 @@ Open it in the same browser. A forgotten password works the same way.
 
 ## What it can't show
 
-The model keys are made up too, so anything that calls a model fails: reading or rewriting a resume, summaries, tag suggestions, Ask. For those, set a real `OPENROUTER_API_KEY` on the local deployment with `npx convex env set`. Those calls are paid.
+The model keys are made up too, so anything that calls a model fails: reading or rewriting a resume, summaries, tag suggestions, Ask. For those, set a real `OPENROUTER_API_KEY` on the local deployment with `npx convex env set`. Those calls are paid. cv-patch's PDFs fail the same way without a real `CLOUDCONVERT_API_KEY`.
 
 ## Finish
 

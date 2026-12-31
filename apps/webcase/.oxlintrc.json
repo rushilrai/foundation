@@ -111,7 +111,7 @@
                 "message": "Server code would ship to the browser. Import its types with `import type`, call it through `api`, or move a rule both sides need to shared/."
               },
               {
-                "group": ["@/modules/**", "@/screens/**"],
+                "group": ["**/modules/**", "**/screens/**"],
                 "message": "This is code any module may use, so it knows none of them. Move the file into the module it reads, or take what it needs as props or arguments."
               }
             ]
